@@ -137,65 +137,40 @@ const PdfToWordWorkspace = dynamic(
 
 // ─── Slug → Component mapping ───
 
-function getWorkspace(slug: string): React.ComponentType<any> {
-  switch (slug) {
-    case "split-pdf":
-      return SplitPdfWorkspace;
-    case "organize-pdf":
-      return OrganizePdfWorkspace;
-    case "crop-pdf":
-      return CropPdfWorkspace;
-    case "sign-pdf":
-      return SignPdfWorkspace;
-    case "edit-pdf":
-      return EditPdfWorkspace;
-    case "rotate-pdf":
-      return RotatePdfWorkspace;
-    case "watermark-pdf":
-      return WatermarkPdfWorkspace;
-    case "protect-pdf":
-      return ProtectPdfWorkspace;
-    case "unlock-pdf":
-      return UnlockPdfWorkspace;
-    case "pdf-to-image":
-      return PdfToImage;
-    case "compress-pdf":
-      return CompressPdfWorkspace;
-    case "merge-pdf":
-      return MergePdfWorkspace;
-    case "word-to-pdf":
-      return WordToPdfWorkspace;
-    case "excel-to-pdf":
-      return ExcelToPdfWorkspace;
-    case "html-to-pdf":
-      return HtmlToPdfWorkspace;
-    case "markdown-to-pdf":
-      return MarkdownToPdfWorkspace;
-    case "pdf-to-jpg":
-      return PdfToJpgWorkspace;
-    case "pdf-to-png":
-      return PdfToPngWorkspace;
-    case "jpg-to-pdf":
-      return JpgToPdfWorkspace;
-    case "page-numbers":
-      return PageNumbersWorkspace;
-    case "heic-to-pdf":
-      return HeicToPdfWorkspace;
-    case "ocr-pdf":
-      return OcrPdfWorkspace;
-    case "pdf-to-word":
-      return PdfToWordWorkspace;
-    default:
-      return GenericWorkspace;
-  }
-}
-
-export function ToolWorkspaceLoader(props: {
+interface WorkspaceProps {
   slug: string;
   accept?: string;
   multiple?: boolean;
   maxSizeMB?: number;
-}) {
-  const Workspace = getWorkspace(props.slug);
+}
+
+const WORKSPACES = {
+  "split-pdf": SplitPdfWorkspace,
+  "organize-pdf": OrganizePdfWorkspace,
+  "crop-pdf": CropPdfWorkspace,
+  "sign-pdf": SignPdfWorkspace,
+  "edit-pdf": EditPdfWorkspace,
+  "rotate-pdf": RotatePdfWorkspace,
+  "watermark-pdf": WatermarkPdfWorkspace,
+  "protect-pdf": ProtectPdfWorkspace,
+  "unlock-pdf": UnlockPdfWorkspace,
+  "pdf-to-image": PdfToImage,
+  "compress-pdf": CompressPdfWorkspace,
+  "merge-pdf": MergePdfWorkspace,
+  "word-to-pdf": WordToPdfWorkspace,
+  "excel-to-pdf": ExcelToPdfWorkspace,
+  "html-to-pdf": HtmlToPdfWorkspace,
+  "markdown-to-pdf": MarkdownToPdfWorkspace,
+  "pdf-to-jpg": PdfToJpgWorkspace,
+  "pdf-to-png": PdfToPngWorkspace,
+  "jpg-to-pdf": JpgToPdfWorkspace,
+  "page-numbers": PageNumbersWorkspace,
+  "heic-to-pdf": HeicToPdfWorkspace,
+  "ocr-pdf": OcrPdfWorkspace,
+  "pdf-to-word": PdfToWordWorkspace,
+} as unknown as Record<string, React.ComponentType<WorkspaceProps>>;
+
+export function ToolWorkspaceLoader(props: WorkspaceProps) {
+  const Workspace = WORKSPACES[props.slug] ?? GenericWorkspace;
   return <Workspace {...props} />;
 }

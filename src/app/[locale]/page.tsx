@@ -17,7 +17,7 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const dict = t(locale as any);
+  const dict = t(locale);
   const prefix = `/${locale}`;
 
   return (

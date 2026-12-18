@@ -72,7 +72,7 @@ export function PdfToImage() {
         const ctx = canvas.getContext("2d")!;
 
         // Render PDF page to canvas
-        await (page.render as any)({ canvasContext: ctx, viewport }).promise;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
         // Export as data URL in chosen format
         const mimeType = format;

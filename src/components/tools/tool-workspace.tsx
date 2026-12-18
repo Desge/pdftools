@@ -115,7 +115,7 @@ export function ToolWorkspace({
           canvas.width = viewport.width;
           canvas.height = viewport.height;
           const ctx = canvas.getContext("2d")!;
-          const renderParams: any = { canvas, canvasContext: ctx, viewport };
+          const renderParams = { canvas, canvasContext: ctx, viewport };
           await page.render(renderParams).promise;
           const thumbnailUrl = canvas.toDataURL("image/png");
 

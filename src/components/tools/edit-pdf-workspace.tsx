@@ -51,6 +51,24 @@ function hexToRgb(hex: string) {
   return { r, g, b };
 }
 
+// ─── Helper: PDF 坐标 → 覆盖层百分比坐标 ───
+function pdfToDisplay(
+  page: PageState | undefined,
+  pdfX: number,
+  pdfY: number,
+): { left: string; top: string } | null {
+  if (!page) return null;
+
+  // PDF coords → image coords (flip Y, apply render scale)
+  const imageX = pdfX * RENDER_SCALE;
+  const imageY = page.pdfHeight * RENDER_SCALE - pdfY * RENDER_SCALE;
+
+  return {
+    left: `${(imageX / page.originalWidth) * 100}%`,
+    top: `${(imageY / page.originalHeight) * 100}%`,
+  };
+}
+
 // ─── Component ───
 export function EditPdfWorkspace() {
   const [file, setFile] = useState<File | null>(null);
@@ -134,7 +152,7 @@ export function EditPdfWorkspace() {
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         const ctx = canvas.getContext("2d")!;
-        await (page.render as any)({ canvasContext: ctx, viewport }).promise;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
         renderedPages.push({
           index: i - 1,
@@ -262,35 +280,6 @@ export function EditPdfWorkspace() {
       return next;
     });
   }, [annotations, activePage]);
-
-  // ─── Convert PDF coord to display coord for overlay rendering ───
-  const pdfToDisplay = useCallback(
-    (pdfX: number, pdfY: number): { x: number; y: number } | null => {
-      const page = pages[activePage];
-      const overlay = overlayRef.current;
-      const img = imageRef.current;
-      if (!page || !overlay || !img) return null;
-
-      const rect = overlay.getBoundingClientRect();
-      const displayW = rect.width;
-      const displayH = rect.height;
-      const natW = imageNaturalSize?.w ?? page.originalWidth;
-      const natH = imageNaturalSize?.h ?? page.originalHeight;
-      const scaleX = displayW / natW;
-      const scaleY = displayH / natH;
-
-      // PDF coords → image coords (flip Y, apply render scale)
-      const imageX = pdfX * RENDER_SCALE;
-      const imageY = page.pdfHeight * RENDER_SCALE - pdfY * RENDER_SCALE;
-
-      // Image coords → CSS display coords
-      const cssX = imageX * scaleX;
-      const cssY = imageY * scaleY;
-
-      return { x: cssX, y: cssY };
-    },
-    [pages, activePage, imageNaturalSize]
-  );
 
   // ─── Apply edits to PDF ───
   const handleProcess = useCallback(async () => {
@@ -613,15 +602,15 @@ export function EditPdfWorkspace() {
             >
               {/* Render annotations on current page */}
               {currentAnnotations.map((ann, i) => {
-                const pos = pdfToDisplay(ann.x, ann.y);
+                const pos = pdfToDisplay(pages[activePage], ann.x, ann.y);
                 if (!pos) return null;
                 return (
                   <div
                     key={`${ann.pageIndex}-${i}-${ann.text}-${ann.x}-${ann.y}`}
                     className="absolute -translate-x-1/2 -translate-y-1/2 select-none"
                     style={{
-                      left: pos.x,
-                      top: pos.y,
+                      left: pos.left,
+                      top: pos.top,
                     }}
                   >
                     {/* Annotation label with delete button */}

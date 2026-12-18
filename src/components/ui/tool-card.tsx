@@ -1,5 +1,5 @@
 // ─── Tool Card Component (locale-aware, server component) ───
-import Link from "next/link";
+import { AppLink } from "@/components/AppLink";
 import { t } from "@/lib/i18n";
 import type { ToolMeta } from "@/lib/types";
 import type { LangDict, Locale } from "@/lib/i18n";
@@ -21,7 +21,7 @@ export function ToolCard({
   const tDesc = dict.toolItems[tool.slug]?.description || tool.description;
 
   return (
-    <Link
+    <AppLink
       href={`${prefix}/tools/${tool.slug}`}
       className="group relative flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-purple-300 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:hover:border-purple-700"
     >
@@ -32,6 +32,6 @@ export function ToolCard({
       <div className="mb-4 text-3xl">{tool.icon}</div>
       <h3 className="mb-2 text-lg font-semibold text-gray-900 group-hover:text-purple-600 dark:text-white dark:group-hover:text-purple-400">{tTitle}</h3>
       <p className="mt-auto text-sm leading-relaxed text-gray-600 dark:text-gray-400">{tDesc}</p>
-    </Link>
+    </AppLink>
   );
 }

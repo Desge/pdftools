@@ -1,5 +1,27 @@
 # PDF Toolconv 迭代记录
 
+## v2.4.1 — 2026-06-22 根路径刷新循环修复
+
+### 改动
+
+| # | 改动 | 详情 |
+|---|------|------|
+| 1 | 修复根 layout 双重 html 标签 | 根 layout 保留 `<html>/<body>`（满足 Next.js 16 要求），`[locale]/layout.tsx` 改为 Fragment 包裹 + 客户端脚本动态设置 lang/dir，避免 SSG 输出双重 `<html>` 标签 |
+| 2 | 修复根路径刷新循环 | `app/page.tsx` 添加路径检查 `pathname !== '/'` 时跳过重定向；cookie 正则改用 RegExp 字面量 `/\\s*/` 替代字符串 `'\\\\s*'` 避免多重转义 |
+| 3 | 修复 cookie 重定向脚本转义 | `[locale]/layout.tsx` 中的 `dangerouslySetInnerHTML` cookie 脚本从 `'(^|;)\\\\s*'` 改为 `/\\s*/` 正则字面量，修复 RSC 序列化导致的多重转义问题 |
+
+## v2.4 — 2026-06-22 Footer 重复链接修复 + 启动报错修复 + 启停脚本
+
+### 改动
+
+| # | 改动 | 详情 |
+|---|------|------|
+| 1 | 删除 Footer "公司"列 | footer.tsx 的"公司"列（关于/隐私/条款/联系）与 FooterSection 的 LegalLinksSection 重复，删除 footer.tsx 中的"公司"列 |
+| 2 | Grid 布局调整 | 从 4 列 (`sm:grid-cols-4`) 改为 3 列 (`sm:grid-cols-3`)，匹配剩余的产品/热门工具/格式转换三列 |
+| 3 | 修复 Next.js 16 启动报错 | 根 layout 缺少 `<html>/<body>` 标签导致 "Missing root layout tags" 错误；将 html/body 移回 `app/layout.tsx`，`[locale]/layout.tsx` 改为 Fragment 包裹；lang/dir 属性通过客户端脚本动态设置 |
+| 4 | 根路由改为客户端重定向 | `app/page.tsx` 保持 "use client" + `window.location.replace`（SSG `output: "export"` 不支持服务端动态渲染） |
+| 5 | 新增一键启停脚本 | `scripts/dev.sh` 支持 start/stop/restart/status/log 五个命令，自动等待就绪、PID 管理、优雅关闭 |
+
 ## v2.3 — 2026-06-03 修复解锁 PDF + 链路修复
 
 ### 改动

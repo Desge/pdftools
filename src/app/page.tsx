@@ -35,24 +35,13 @@ const LOCALE_MAP: Record<string, string> = {
 };
 
 const SUPPORTED = [
-  "en",
-  "zh",
-  "ja",
-  "ko",
-  "es",
-  "fr",
-  "de",
-  "pt",
-  "ru",
-  "ar",
-  "hi",
-  "it",
+  "en", "zh", "ja", "ko", "es", "fr", "de", "pt", "ru", "ar", "hi", "it",
 ];
 
 function detectLocale(): string {
   if (typeof window === "undefined") return "en";
   // 0. 共享 cookie（跨子域语言偏好）— 最高优先级
-  const cookieMatch = document.cookie.match('(^|;)\\s*toolconv_lang\\s*=\\s*([^;]+)');
+  const cookieMatch = document.cookie.match(/(^|;)\s*toolconv_lang\s*=\s*([^;]+)/);
   if (cookieMatch && SUPPORTED.includes(cookieMatch[2])) return cookieMatch[2];
   // 1. localStorage preference
   const saved = localStorage.getItem("locale");
@@ -70,8 +59,13 @@ function detectLocale(): string {
 
 export default function RootPage() {
   useEffect(() => {
+    // 防循环：只在根路径执行重定向
+    const path = window.location.pathname;
+    if (path !== "/" && path !== "") return;
+
     const locale = detectLocale();
-    window.location.replace(`/${locale}/`);
+    // 使用 href 而非 replace，确保浏览器历史正确
+    window.location.href = `/${locale}/`;
   }, []);
   return null;
 }

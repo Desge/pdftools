@@ -1,0 +1,394 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { pathToFileURL } from 'node:url';
+
+const ROOT_DIR = process.cwd();
+const OUT_DIR = path.join(ROOT_DIR, 'out');
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+const SRC_DIR = path.join(ROOT_DIR, 'src');
+
+const MAX_CF_PAGES_FILES = 20_000;
+const MAX_CF_PAGES_FILE_BYTES = 25 * 1024 * 1024; // 25 MiB
+const EXPECTED_ADS_TXT = 'google.com, pub-3840385382533387, DIRECT, f08c47fec0942fa0\n';
+const EXPECTED_SITEMAP_URLS = 1409;
+const EXPECTED_SITEMAP_HREFLANG_URLS = 1337;
+const EXPECTED_HTML_PAGES = 1768;
+
+const SUPPORTED_LOCALES = [
+  'en', 'zh', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru', 'ar', 'hi', 'it',
+];
+
+const TOOL_SLUGS = [
+  'merge-pdf', 'split-pdf', 'organize-pdf', 'compress-pdf',
+  'pdf-to-word', 'pdf-to-jpg', 'jpg-to-pdf', 'pdf-to-png', 'pdf-to-image', 'pdf-to-text',
+  'word-to-pdf', 'excel-to-pdf',
+  'edit-pdf', 'watermark-pdf', 'rotate-pdf', 'page-numbers', 'crop-pdf', 'sign-pdf',
+  'protect-pdf', 'unlock-pdf',
+  'html-to-pdf', 'markdown-to-pdf', 'heic-to-pdf', 'ocr-pdf',
+];
+
+const EXPECTED_ALLOWED_BOTS = [
+  '*',
+  'Googlebot',
+  'Google-InspectionTool',
+  'Mediapartners-Google',
+  'AdsBot-Google',
+  'Bingbot',
+  'Applebot',
+  'DuckDuckBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'PerplexityBot',
+];
+
+const EXPECTED_DISALLOWED_BOTS = [
+  'meta-webindexer',
+  'meta-externalagent',
+  'meta-externalfetcher',
+  'Bytespider',
+  'CCBot',
+  'ClaudeBot',
+  'anthropic-ai',
+  'GPTBot',
+  'Google-Extended',
+  'Amazonbot',
+  'PetalBot',
+  'AhrefsBot',
+  'SemrushBot',
+  'KeenableBot',
+  'RiverBot',
+  'BacklinksExtendedBot',
+  'MJ12bot',
+  'DotBot',
+  'BLEXBot',
+  'DataForSeoBot',
+  'Barkrowler',
+  'SeznamBot',
+  'Sogou',
+  'YisouSpider',
+  'Scrapy',
+];
+
+function walkFiles(dir) {
+  const results = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFiles(fullPath));
+    } else if (entry.isFile()) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+function parseRobotsGroups(content) {
+  const groups = [];
+  let current = null;
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) {
+      if (current && current.agents.length > 0) {
+        groups.push(current);
+        current = null;
+      }
+      continue;
+    }
+    const colon = line.indexOf(':');
+    if (colon === -1) continue;
+    const key = line.slice(0, colon).trim().toLowerCase();
+    const value = line.slice(colon + 1).trim();
+
+    if (key === 'user-agent') {
+      if (!current || current.allow.length > 0 || current.disallow.length > 0) {
+        if (current) groups.push(current);
+        current = { agents: [], allow: [], disallow: [] };
+      }
+      current.agents.push(value);
+    } else if (key === 'allow' && current) {
+      current.allow.push(value);
+    } else if (key === 'disallow' && current) {
+      current.disallow.push(value);
+    }
+  }
+  if (current && current.agents.length > 0) {
+    groups.push(current);
+  }
+  return groups;
+}
+
+function parseHeadersBlocks(content) {
+  const blocks = new Map();
+  let currentPath = null;
+  for (const rawLine of content.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    if (!/^\s/.test(rawLine)) {
+      currentPath = trimmed;
+      if (!blocks.has(currentPath)) {
+        blocks.set(currentPath, new Map());
+      }
+    } else if (currentPath) {
+      const colon = trimmed.indexOf(':');
+      assert.notEqual(colon, -1, `无效 _headers 行: ${rawLine}`);
+      const name = trimmed.slice(0, colon).trim();
+      const value = trimmed.slice(colon + 1).trim();
+      blocks.get(currentPath).set(name, value);
+    }
+  }
+  return blocks;
+}
+
+function getJsonLd(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
+    (match) => JSON.parse(match[1]),
+  );
+}
+
+test('out/ 构建产物满足 Cloudflare Pages 文件总数、单文件大小与 1,768 个 HTML 页基线', () => {
+  const files = walkFiles(OUT_DIR);
+  assert.ok(files.length > 0, 'out/ 目录不能为空');
+  assert.ok(
+    files.length < MAX_CF_PAGES_FILES,
+    `out/ 文件总数 ${files.length} 超出 Cloudflare Pages 20,000 上限`,
+  );
+
+  const htmlFiles = files.filter((file) => file.endsWith('.html'));
+  assert.equal(htmlFiles.length, EXPECTED_HTML_PAGES);
+
+  let maxSize = 0;
+  let maxFile = '';
+  for (const file of files) {
+    const size = statSync(file).size;
+    if (size > maxSize) {
+      maxSize = size;
+      maxFile = file;
+    }
+  }
+  assert.ok(
+    maxSize < MAX_CF_PAGES_FILE_BYTES,
+    `最大单文件 ${path.relative(ROOT_DIR, maxFile)} (${maxSize} bytes) 超出 25 MiB 限制`,
+  );
+});
+
+test('out/ads.txt 与线上生产内容逐字一致', () => {
+  const content = readFileSync(path.join(OUT_DIR, 'ads.txt'), 'utf8');
+  assert.equal(content, EXPECTED_ADS_TXT);
+});
+
+test('out/robots.txt 精确包含放行、拦截规则与 Sitemap', () => {
+  const content = readFileSync(path.join(OUT_DIR, 'robots.txt'), 'utf8');
+  assert.match(
+    content,
+    /^Sitemap:\s*https:\/\/pdf\.toolconv\.com\/sitemap\.xml$/m,
+  );
+
+  const groups = parseRobotsGroups(content);
+  const allowedAgents = new Set();
+  const disallowedAgents = new Set();
+
+  for (const group of groups) {
+    if (group.allow.includes('/')) {
+      for (const agent of group.agents) allowedAgents.add(agent);
+    }
+    if (group.disallow.includes('/')) {
+      for (const agent of group.agents) disallowedAgents.add(agent);
+    }
+  }
+
+  for (const bot of EXPECTED_ALLOWED_BOTS) {
+    assert.ok(allowedAgents.has(bot), `robots.txt 缺少放行爬虫: ${bot}`);
+    assert.ok(!disallowedAgents.has(bot), `robots.txt 不应拦截放行爬虫: ${bot}`);
+  }
+  for (const bot of EXPECTED_DISALLOWED_BOTS) {
+    assert.ok(disallowedAgents.has(bot), `robots.txt 缺少拦截爬虫: ${bot}`);
+    assert.ok(!allowedAgents.has(bot), `robots.txt 不应放行拦截爬虫: ${bot}`);
+  }
+});
+
+test('out/sitemap.xml 合法且包含精确 1,409 个规范 URL 与 hreflang（排除已归并的 24 个工具详情页）', () => {
+  const xml = readFileSync(path.join(OUT_DIR, 'sitemap.xml'), 'utf8');
+  assert.ok(xml.startsWith('<?xml'), 'sitemap.xml 必须以 XML 声明开头');
+  assert.ok(xml.includes('<urlset') && xml.trimEnd().endsWith('</urlset>'));
+
+  const urlBlocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)];
+  assert.equal(urlBlocks.length, EXPECTED_SITEMAP_URLS);
+
+  const locs = new Set();
+  let withHreflang = 0;
+  for (const [, block] of urlBlocks) {
+    const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
+    assert.ok(locMatch, '每个 <url> 必须包含 <loc>');
+    const loc = locMatch[1];
+    assert.match(loc, /^https:\/\/pdf\.toolconv\.com\/[a-z]{2}(?:\/[^/]+)*$/);
+    assert.ok(!/\/tools(?:\/|$)/.test(loc), `已归并工具详情页不应出现在 sitemap: ${loc}`);
+    assert.ok(!locs.has(loc), `sitemap.xml 存在重复 URL: ${loc}`);
+    locs.add(loc);
+
+    if (block.includes('hreflang=')) {
+      withHreflang += 1;
+      assert.ok(
+        block.includes('hreflang="x-default"'),
+        `${loc} 缺少 x-default hreflang`,
+      );
+    }
+  }
+  assert.equal(locs.size, EXPECTED_SITEMAP_URLS);
+  assert.equal(withHreflang, EXPECTED_SITEMAP_HREFLANG_URLS);
+});
+
+test('24 个工具详情页（全 12 语种）权威归并到 https://toolconv.com', () => {
+  for (const slug of TOOL_SLUGS) {
+    const enUrl = `https://toolconv.com/tools/${slug}/`;
+    const zhUrl = `https://toolconv.com/zh/tools/${slug}/`;
+
+    for (const locale of SUPPORTED_LOCALES) {
+      const isZh = locale === 'zh';
+      const expectedUrl = isZh ? zhUrl : enUrl;
+      const expectedHome = isZh ? 'https://toolconv.com/zh/' : 'https://toolconv.com/';
+
+      const html = readFileSync(
+        path.join(OUT_DIR, locale, 'tools', slug, 'index.html'),
+        'utf8',
+      );
+      assert.equal(
+        html.match(/<link rel="canonical" href="([^"]+)"/)?.[1],
+        expectedUrl,
+        `${locale}/tools/${slug} canonical 不匹配`,
+      );
+      assert.equal(
+        html.match(/<meta property="og:url" content="([^"]+)"/)?.[1],
+        expectedUrl,
+        `${locale}/tools/${slug} og:url 不匹配`,
+      );
+      assert.match(
+        html,
+        /<meta name="robots" content="index, follow"\/>/,
+        `${locale}/tools/${slug} robots 应为 index, follow`,
+      );
+
+      const hreflangs = Object.fromEntries(
+        [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map(
+          (match) => [match[1], match[2]],
+        ),
+      );
+      assert.deepEqual(hreflangs, {
+        'x-default': enUrl,
+        en: enUrl,
+        zh: zhUrl,
+      });
+
+      const jsonlds = getJsonLd(html).flatMap((item) =>
+        Array.isArray(item['@graph']) ? item['@graph'] : [item],
+      );
+      const app = jsonlds.find((item) => item['@type'] === 'SoftwareApplication');
+      assert.equal(app?.url, expectedUrl, `${locale}/tools/${slug} JSON-LD url 不匹配`);
+
+      const breadcrumb = jsonlds.find((item) => item['@type'] === 'BreadcrumbList');
+      assert.deepEqual(
+        breadcrumb?.itemListElement?.map((item) => item.item),
+        [expectedHome, expectedUrl],
+        `${locale}/tools/${slug} BreadcrumbList 不匹配`,
+      );
+    }
+  }
+});
+
+test('事项 96 红线页 https://pdf.toolconv.com/en/tools/pdf-to-word 保持不变', () => {
+  const html = readFileSync(
+    path.join(OUT_DIR, 'en', 'tools', 'pdf-to-word', 'index.html'),
+    'utf8',
+  );
+  assert.equal(
+    html.match(/<link rel="canonical" href="([^"]+)"/)?.[1],
+    'https://toolconv.com/tools/pdf-to-word/',
+  );
+  assert.equal(
+    html.match(/<meta property="og:url" content="([^"]+)"/)?.[1],
+    'https://toolconv.com/tools/pdf-to-word/',
+  );
+  assert.match(html, /<meta name="robots" content="index, follow"\/>/);
+  assert.match(html, /<link rel="alternate" hrefLang="x-default" href="https:\/\/toolconv\.com\/tools\/pdf-to-word\/"\/>/);
+  assert.match(html, /<link rel="alternate" hrefLang="zh" href="https:\/\/toolconv\.com\/zh\/tools\/pdf-to-word\/"\/>/);
+});
+
+test('out/_worker.js、out/_routes.json、out/_headers 均已正确导出并符合规范', async () => {
+  const publicWorker = readFileSync(path.join(PUBLIC_DIR, '_worker.js'), 'utf8');
+  const outWorker = readFileSync(path.join(OUT_DIR, '_worker.js'), 'utf8');
+  assert.equal(outWorker, publicWorker);
+
+  const exportedWorker = (
+    await import(pathToFileURL(path.join(OUT_DIR, '_worker.js')).href)
+  ).default;
+  const res = await exportedWorker.fetch(
+    new Request('https://pdf.toolconv.com/', {
+      headers: { 'Accept-Language': 'zh-CN,zh;q=0.9' },
+    }),
+    { ASSETS: { fetch: async () => new Response('should-not-hit') } },
+  );
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), '/zh/');
+
+  const routes = JSON.parse(readFileSync(path.join(OUT_DIR, '_routes.json'), 'utf8'));
+  assert.deepEqual(routes, {
+    version: 1,
+    include: ['/'],
+    exclude: [],
+  });
+
+  const headersContent = readFileSync(path.join(OUT_DIR, '_headers'), 'utf8');
+  const blocks = parseHeadersBlocks(headersContent);
+
+  const globalHeaders = blocks.get('/*');
+  assert.ok(globalHeaders, '_headers 缺少全局 /* 规则');
+  assert.equal(globalHeaders.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(globalHeaders.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
+  assert.equal(globalHeaders.get('X-Frame-Options'), 'DENY');
+
+  const expectedSeoCache = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800';
+  for (const seoPath of [
+    '/robots.txt',
+    '/sitemap.xml',
+    '/ads.txt',
+    '/manifest.json',
+    '/favicon.ico',
+    '/og-image.png',
+    '/og-image.svg',
+    '/pdf.worker.min.mjs',
+    '/icons/*',
+  ]) {
+    const pathHeaders = blocks.get(seoPath);
+    assert.ok(pathHeaders, `_headers 缺少 ${seoPath} 缓存规则`);
+    assert.equal(pathHeaders.get('Cache-Control'), expectedSeoCache);
+  }
+
+  const staticHeaders = blocks.get('/_next/static/*');
+  assert.ok(staticHeaders, '_headers 缺少 /_next/static/* 缓存规则');
+  assert.equal(staticHeaders.get('Cache-Control'), 'public, max-age=31536000, immutable');
+});
+
+test('源码所有 next/link 导入均收口至 AppLink，且静态 HTML 保留标准可抓取 <a>', () => {
+  const srcFiles = walkFiles(SRC_DIR).filter((file) => /\.(ts|tsx|js|jsx|mts|mjs)$/.test(file));
+  const allowedLinkFile = path.join(SRC_DIR, 'components', 'AppLink.tsx');
+  const offenders = [];
+
+  for (const file of srcFiles) {
+    const content = readFileSync(file, 'utf8');
+    if (/from\s+['"]next\/link['"]|require\(\s*['"]next\/link['"]\s*\)/.test(content)) {
+      if (file !== allowedLinkFile) {
+        offenders.push(path.relative(ROOT_DIR, file));
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], `发现未通过 AppLink 收口的 next/link 导入: ${offenders.join(', ')}`);
+
+  const appLinkSource = readFileSync(allowedLinkFile, 'utf8');
+  assert.match(appLinkSource, /prefetch\s*=\s*false/);
+
+  const enHtml = readFileSync(path.join(OUT_DIR, 'en', 'index.html'), 'utf8');
+  assert.match(enHtml, /<a\b[^>]*href="\/en\/tools\/pdf-to-word"/);
+
+  assert.match(enHtml, /<a\b[^>]*href="\/en"[^>]*>/);
+});

@@ -1,10 +1,31 @@
 // ─── Site Header (locale-aware) ───
 "use client";
 
-import Link from "next/link";
-import { useState, useEffect } from "react";
+import { AppLink } from "@/components/AppLink";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { t } from "@/lib/i18n";
 import type { LangDict, Locale } from "@/lib/i18n";
+
+const THEME_CHANGE_EVENT = "toolconv-theme-change";
+
+function subscribeTheme(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  window.addEventListener(THEME_CHANGE_EVENT, callback);
+  media.addEventListener("change", callback);
+  return () => {
+    window.removeEventListener(THEME_CHANGE_EVENT, callback);
+    media.removeEventListener("change", callback);
+  };
+}
+
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerThemeSnapshot() {
+  return false;
+}
 
 export function Header({
   locale: _locale,
@@ -18,30 +39,22 @@ export function Header({
   const dict = _dict ?? t(locale);
   const prefix = `/${locale}`;
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const dark = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   // ─── Theme initialization ───
   useEffect(() => {
     const stored = localStorage.getItem("theme");
-    if (stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-      document.documentElement.classList.add("dark");
-      setDark(true);
-    } else {
-      document.documentElement.classList.remove("dark");
-      setDark(false);
-    }
+    const shouldUseDark =
+      stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.toggle("dark", shouldUseDark);
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   }, []);
 
   const toggleDark = () => {
     const next = !dark;
-    setDark(next);
-    if (next) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("theme", next ? "dark" : "light");
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   };
 
   // Esc key closes mobile menu
@@ -57,17 +70,17 @@ export function Header({
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:border-gray-800 dark:bg-gray-950/95">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link href={prefix} className="flex items-center gap-2 text-xl font-bold">
+        <AppLink href={prefix} className="flex items-center gap-2 text-xl font-bold">
           <span className="rounded-lg bg-gradient-to-r from-purple-600 to-pink-500 px-2 py-1 text-white">PDF</span>
           <span className="text-gray-900 dark:text-white">toolconv</span>
-        </Link>
+        </AppLink>
 
         <div className="hidden items-center gap-1 md:flex">
-          <Link href={`${prefix}/tools/merge-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white">{dict.header.mergePdf}</Link>
-          <Link href={`${prefix}/tools/split-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white">{dict.header.splitPdf}</Link>
-          <Link href={`${prefix}/tools/compress-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white">{dict.header.compressPdf}</Link>
-          <Link href={`${prefix}/convert/pdf-to-jpg`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white">{dict.header.convert}</Link>
-          <Link href={`${prefix}/#all-tools`} className="rounded-lg px-3 py-2 text-sm font-medium text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-900/30">{dict.header.allTools}</Link>
+          <AppLink href={`${prefix}/tools/merge-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white">{dict.header.mergePdf}</AppLink>
+          <AppLink href={`${prefix}/tools/split-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white">{dict.header.splitPdf}</AppLink>
+          <AppLink href={`${prefix}/tools/compress-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white">{dict.header.compressPdf}</AppLink>
+          <AppLink href={`${prefix}/convert/pdf-to-jpg`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white">{dict.header.convert}</AppLink>
+          <AppLink href={`${prefix}/#all-tools`} className="rounded-lg px-3 py-2 text-sm font-medium text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-900/30">{dict.header.allTools}</AppLink>
           {/* Theme toggle */}
           <button
             onClick={toggleDark}
@@ -100,11 +113,11 @@ export function Header({
       {mobileOpen && (
         <div className="border-t border-gray-200 px-4 pb-4 md:hidden dark:border-gray-800">
           <div className="flex flex-col gap-1 pt-3">
-            <Link href={`${prefix}/tools/merge-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">{dict.header.mergePdf}</Link>
-            <Link href={`${prefix}/tools/split-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">{dict.header.splitPdf}</Link>
-            <Link href={`${prefix}/tools/compress-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">{dict.header.compressPdf}</Link>
-            <Link href={`${prefix}/convert/pdf-to-jpg`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">{dict.header.convert}</Link>
-            <Link href={`${prefix}/#all-tools`} className="rounded-lg px-3 py-2 text-sm font-medium text-purple-600 dark:text-purple-400">{dict.header.allTools} →</Link>
+            <AppLink href={`${prefix}/tools/merge-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">{dict.header.mergePdf}</AppLink>
+            <AppLink href={`${prefix}/tools/split-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">{dict.header.splitPdf}</AppLink>
+            <AppLink href={`${prefix}/tools/compress-pdf`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">{dict.header.compressPdf}</AppLink>
+            <AppLink href={`${prefix}/convert/pdf-to-jpg`} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">{dict.header.convert}</AppLink>
+            <AppLink href={`${prefix}/#all-tools`} className="rounded-lg px-3 py-2 text-sm font-medium text-purple-600 dark:text-purple-400">{dict.header.allTools} →</AppLink>
           </div>
         </div>
       )}

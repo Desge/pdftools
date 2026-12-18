@@ -22,8 +22,8 @@ export function AdBanner({ slot, format = 'auto', className = '' }: AdBannerProp
     if (PLACEHOLDER_SLOTS.has(slot)) return;
     if (pushed.current) return;
     try {
-      // @ts-ignore
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      const adWindow = window as typeof window & { adsbygoogle?: unknown[] };
+      (adWindow.adsbygoogle = adWindow.adsbygoogle || []).push({});
       pushed.current = true;
     } catch {}
   }, [slot]);

@@ -27,7 +27,7 @@ async function renderPageToDataUrl(
   canvas.height = viewport.height;
   const ctx = canvas.getContext("2d")!;
 
-  await page.render({ canvasContext: ctx, viewport } as any).promise;
+  await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
   return canvas.toDataURL(format, quality);
 }

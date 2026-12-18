@@ -60,7 +60,7 @@ export function PdfToJpgWorkspace() {
         canvas.height = viewport.height;
         const ctx = canvas.getContext("2d")!;
 
-        await (page.render as any)({ canvasContext: ctx, viewport }).promise;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
         const dataUrl = canvas.toDataURL("image/jpeg", quality);
         const raw = atob(dataUrl.split(",")[1]);

@@ -24,8 +24,8 @@ export function MergePdfWorkspace() {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [dragOverPos, setDragOverPos] = useState<"before" | "after" | null>(null);
   const dragItem = useRef<string | null>(null);
-  const dragOverPos = useRef<"before" | "after" | null>(null);
 
   const params = useParams();
   const locale = (params?.locale as string) || "en";
@@ -81,13 +81,13 @@ export function MergePdfWorkspace() {
     if (dragItem.current === id) return;
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const midY = rect.top + rect.height / 2;
-    dragOverPos.current = e.clientY < midY ? "before" : "after";
+    setDragOverPos(e.clientY < midY ? "before" : "after");
     setDragOverId(id);
   };
 
   const onDragLeave = () => {
     setDragOverId(null);
-    dragOverPos.current = null;
+    setDragOverPos(null);
   };
 
   const onDrop = (e: React.DragEvent, targetId: string) => {
@@ -105,7 +105,7 @@ export function MergePdfWorkspace() {
       if (sourceIdx === -1 || targetIdx === -1) return prev;
 
       const [moved] = newList.splice(sourceIdx, 1);
-      const insertAt = dragOverPos.current === "before" ? targetIdx : targetIdx + 1;
+      const insertAt = dragOverPos === "before" ? targetIdx : targetIdx + 1;
       const finalIdx = sourceIdx < targetIdx ? insertAt - 1 : insertAt;
       newList.splice(finalIdx >= 0 ? finalIdx : 0, 0, moved);
       return newList;
@@ -113,13 +113,13 @@ export function MergePdfWorkspace() {
 
     dragItem.current = null;
     setDragOverId(null);
-    dragOverPos.current = null;
+    setDragOverPos(null);
   };
 
   const onDragEnd = () => {
     dragItem.current = null;
     setDragOverId(null);
-    dragOverPos.current = null;
+    setDragOverPos(null);
   };
 
   // Process merge
@@ -208,7 +208,7 @@ export function MergePdfWorkspace() {
                 onDragEnd={onDragEnd}
                 className={`group relative flex items-center gap-3 rounded-xl border-2 bg-white p-3 transition-all duration-150 dark:bg-gray-900 ${
                   dragOverId === item.id
-                    ? dragOverPos.current === "before"
+                    ? dragOverPos === "before"
                       ? "border-t-purple-500 shadow-lg"
                       : "border-b-purple-500 shadow-lg"
                     : "cursor-grab border-gray-200 hover:border-purple-300 hover:shadow-md active:cursor-grabbing dark:border-gray-800 dark:hover:border-purple-700"

@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useSyncExternalStore } from "react";
+import { AppLink } from "@/components/AppLink";
 import { SUPPORTED_LOCALES } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 
@@ -19,15 +19,21 @@ const labels: Record<Locale, { title: string; desc: string; backHome: string }> 
   it: { title: "Pagina non trovata", desc: "La pagina che stai cercando non esiste o è stata spostata.", backHome: "Torna alla home" },
 };
 
-export default function NotFound() {
-  const [locale, setLocale] = useState<Locale>("en");
+function subscribeNoop() {
+  return () => {};
+}
 
-  useEffect(() => {
-    const pathLocale = window.location.pathname.split("/")[1] as Locale;
-    if (SUPPORTED_LOCALES.includes(pathLocale)) {
-      setLocale(pathLocale);
-    }
-  }, []);
+function getClientLocale(): Locale {
+  const pathLocale = window.location.pathname.split("/")[1] as Locale;
+  return SUPPORTED_LOCALES.includes(pathLocale) ? pathLocale : "en";
+}
+
+function getServerLocale(): Locale {
+  return "en";
+}
+
+export default function NotFound() {
+  const locale = useSyncExternalStore(subscribeNoop, getClientLocale, getServerLocale);
 
   const t = labels[locale];
 
@@ -36,12 +42,12 @@ export default function NotFound() {
       <div className="mb-6 text-8xl">🔍</div>
       <h1 className="mb-4 text-3xl font-bold text-gray-900 dark:text-white">{t.title}</h1>
       <p className="mb-8 max-w-md text-gray-600 dark:text-gray-400">{t.desc}</p>
-      <Link
+      <AppLink
         href={`/${locale}/`}
         className="rounded-lg bg-purple-600 px-6 py-3 font-medium text-white hover:bg-purple-700"
       >
         {t.backHome}
-      </Link>
+      </AppLink>
     </div>
   );
 }

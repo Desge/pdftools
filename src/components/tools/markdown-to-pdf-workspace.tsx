@@ -58,10 +58,10 @@ export function MarkdownToPdfWorkspace() {
       setProgress("Converting to PDF...");
 
       const { marked } = await import("marked");
-      let html = await marked.parse(md);
+      const html = await marked.parse(md);
 
       const DOMPurify = (await import("dompurify")).default;
-      let sanitized = DOMPurify.sanitize(html);
+      const sanitized = DOMPurify.sanitize(html);
 
       const container = document.createElement("div");
       container.innerHTML = sanitized;

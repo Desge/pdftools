@@ -44,7 +44,7 @@ export function CompressPdfWorkspace() {
   }, []);
 
   // ─── Compress ───
-  const handleCompress = useCallback(async () => {
+  const handleCompress = async () => {
     if (!file) return;
     setProcessing(true);
     setProgress(dict.workspace.loadingFiles);
@@ -80,7 +80,7 @@ export function CompressPdfWorkspace() {
     } finally {
       setProcessing(false);
     }
-  }, [file, level, dict]);
+  };
 
   // ─── Download ───
   const handleDownload = useCallback(() => {

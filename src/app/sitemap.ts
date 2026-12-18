@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { VISIBLE_TOOLS } from "@/lib/tools";
 import { ALL_CONVERSIONS } from "@/lib/formats";
 import { SUPPORTED_LOCALES } from "@/lib/i18n";
 import { GUIDES, getGuideLocales, hasGuideLocale } from "@/lib/guides";
@@ -66,22 +65,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     });
-
-    // Tool pages
-    for (const tool of VISIBLE_TOOLS) {
-      entries.push({
-        url: `${SITE_URL}${prefix}/tools/${tool.slug}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.9,
-        alternates: {
-          languages: {
-            "x-default": `${SITE_URL}/tools/${tool.slug}`,
-            ...Object.fromEntries(SUPPORTED_LOCALES.map((l) => [l, `${SITE_URL}/${l}/tools/${tool.slug}`])),
-          },
-        },
-      });
-    }
 
     // Top conversion pages
     const topConversions = ALL_CONVERSIONS.filter((c) => c.clientSide && c.quality >= 3).slice(0, 200);

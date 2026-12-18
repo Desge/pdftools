@@ -112,7 +112,7 @@ export function OcrPdfWorkspace() {
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         const ctx = canvas.getContext("2d")!;
-        await (page.render as any)({ canvasContext: ctx, viewport }).promise;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
         // Run OCR on the rendered image
         const { data } = await worker.recognize(canvas);

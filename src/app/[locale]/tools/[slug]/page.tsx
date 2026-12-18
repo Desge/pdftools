@@ -2,7 +2,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { VISIBLE_TOOLS, getTool } from "@/lib/tools";
-import { toolJsonLd, breadcrumbJsonLd, faqJsonLd, howToJsonLd } from "@/lib/seo";
+import { toolJsonLd, toolRootCanonical, breadcrumbJsonLd, faqJsonLd, howToJsonLd } from "@/lib/seo";
 import { ToolCard } from "@/components/ui/tool-card";
 import { ToolWorkspaceLoader } from "@/components/tools/tool-workspace-loader";
 import { t, SUPPORTED_LOCALES } from "@/lib/i18n";
@@ -32,27 +32,20 @@ export async function generateMetadata({
   // Use localized title from dictionary, falling back to English tool.title
   const tTitle = dict.toolItems[slug]?.title || tool.title;
   const tDesc = dict.toolItems[slug]?.description || tool.description;
-  const url = `https://pdf.toolconv.com/${locale}/tools/${tool.slug}/`;
+  const canonical = toolRootCanonical(locale, tool.slug);
 
   return {
     title: tTitle,
     description: tDesc,
     keywords: tool.keywords,
     alternates: {
-      canonical: url,
-      languages: (() => {
-        const SUPPORTED = ["en", "zh", "ja", "ko", "es", "fr", "de", "pt", "ru", "ar", "hi", "it"];
-        const languages: Record<string, string> = { "x-default": `https://pdf.toolconv.com/tools/${tool.slug}/` };
-        for (const loc of SUPPORTED) {
-          languages[loc] = `https://pdf.toolconv.com/${loc}/tools/${tool.slug}/`;
-        }
-        return languages;
-      })(),
+      canonical: canonical.canonical,
+      languages: canonical.languages,
     },
     openGraph: {
       title: `${tTitle} — Free Online PDF Tool | toolconv`,
       description: tDesc,
-      url,
+      url: canonical.canonical,
       locale: (() => {
         const map: Record<string, string> = {
           en: "en_US", zh: "zh_CN", ja: "ja_JP", ko: "ko_KR",
@@ -100,13 +93,14 @@ export default async function ToolPage({
   const related = VISIBLE_TOOLS.filter((t) => t.category === tool.category && t.slug !== tool.slug).slice(0, 4);
   const prefix = `/${locale}`;
 
+  const canonical = toolRootCanonical(locale, tool.slug);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       toolJsonLd(tool, locale),
       breadcrumbJsonLd([
-        { name: dict.toolPage.breadcrumbHome, url: `${prefix}/` },
-        { name: tTitle, url: `${prefix}/tools/${tool.slug}/` },
+        { name: dict.toolPage.breadcrumbHome, url: canonical.homeUrl },
+        { name: tTitle, url: canonical.canonical },
       ]),
       faqJsonLd(faqs),
       howToJsonLd(tTitle, guide.steps),

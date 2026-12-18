@@ -14,7 +14,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const dict = t(locale as any);
+  const dict = t(locale);
   return {
     title: `${dict.header.convert} — Free Online PDF Converter | toolconv`,
     description: dict.convert.subtitleGeneric || "Convert PDF to and from various formats. Free, no upload, works in your browser.",
@@ -30,7 +30,7 @@ export default async function ConvertIndexPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const dict = t(locale as any);
+  const dict = t(locale);
   const prefix = `/${locale}`;
 
   // Group conversions by "from" format, only show client-side with quality >= 3

@@ -14,7 +14,7 @@ export function InteractiveTools({
   locale: string;
 }) {
   const safeLocale = locale || DEFAULT_LOCALE;
-  const dict = t(safeLocale as any);
+  const dict = t(safeLocale);
   const [activeCategory, setActiveCategory] = useState<ToolCategory | "all">("all");
   const tools = activeCategory === "all" ? VISIBLE_TOOLS : getToolsByCategory(activeCategory).filter((t) => !t.requiresServer);
 

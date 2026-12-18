@@ -24,6 +24,60 @@ interface PageState {
   originalHeight: number;
 }
 
+// Draw dimmed overlay + crop rectangle
+function drawCropOverlay(ctx: CanvasRenderingContext2D, w: number, h: number, box: CropBox | null) {
+  if (!box) return;
+
+  // Dim areas outside crop box
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.fillRect(0, 0, w, h);
+  ctx.clearRect(box.x, box.y, box.width, box.height);
+
+  // Draw crop border
+  ctx.strokeStyle = "#7c3aed";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 3]);
+  ctx.strokeRect(box.x, box.y, box.width, box.height);
+  ctx.setLineDash([]);
+
+  // Draw grid lines (rule of thirds)
+  ctx.strokeStyle = "rgba(124, 58, 237, 0.25)";
+  ctx.lineWidth = 0.5;
+  for (let i = 1; i < 3; i++) {
+    const gx = box.x + (box.width / 3) * i;
+    const gy = box.y + (box.height / 3) * i;
+    ctx.beginPath();
+    ctx.moveTo(gx, box.y);
+    ctx.lineTo(gx, box.y + box.height);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(box.x, gy);
+    ctx.lineTo(box.x + box.width, gy);
+    ctx.stroke();
+  }
+
+  // Draw corner handles
+  const handleSize = 10;
+  const corners = [
+    { x: box.x, y: box.y },
+    { x: box.x + box.width, y: box.y },
+    { x: box.x, y: box.y + box.height },
+    { x: box.x + box.width, y: box.y + box.height },
+  ];
+  ctx.fillStyle = "#7c3aed";
+  corners.forEach((c) => {
+    ctx.fillRect(c.x - handleSize / 2, c.y - handleSize / 2, handleSize, handleSize);
+  });
+
+  // Show dimension labels at bottom-right of crop area
+  ctx.fillStyle = "rgba(124, 58, 237, 0.85)";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "bottom";
+  const label = `${Math.round(box.width)} × ${Math.round(box.height)} px`;
+  ctx.fillText(label, box.x + box.width - 4, box.y + box.height - 4);
+}
+
 export function CropPdfWorkspace() {
   const params = useParams();
   const locale = (params?.locale as string) || "en";
@@ -48,23 +102,8 @@ export function CropPdfWorkspace() {
   // Apply to all pages toggle
   const [applyToAllPages, setApplyToAllPages] = useState(true);
 
-  // Numeric input sync lock to prevent loops
-  const [inputValues, setInputValues] = useState({ x: 0, y: 0, w: 0, h: 0 });
-
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Update input values when cropBox changes
-  useEffect(() => {
-    if (cropBox) {
-      setInputValues({
-        x: Math.round(cropBox.x),
-        y: Math.round(cropBox.y),
-        w: Math.round(cropBox.width),
-        h: Math.round(cropBox.height),
-      });
-    }
-  }, [cropBox]);
 
   // Load PDF and render pages
   const handleFile = useCallback(async (files: File[]) => {
@@ -92,7 +131,7 @@ export function CropPdfWorkspace() {
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         const ctx = canvas.getContext("2d")!;
-        await (page.render as any)({ canvasContext: ctx, viewport }).promise;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
         renderedPages.push({
           index: i - 1,
@@ -140,60 +179,6 @@ export function CropPdfWorkspace() {
     };
     img.src = current.dataUrl;
   }, [pages, activePage, cropBox]);
-
-  // Draw dimmed overlay + crop rectangle
-  function drawCropOverlay(ctx: CanvasRenderingContext2D, w: number, h: number, box: CropBox | null) {
-    if (!box) return;
-
-    // Dim areas outside crop box
-    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-    ctx.fillRect(0, 0, w, h);
-    ctx.clearRect(box.x, box.y, box.width, box.height);
-
-    // Draw crop border
-    ctx.strokeStyle = "#7c3aed";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 3]);
-    ctx.strokeRect(box.x, box.y, box.width, box.height);
-    ctx.setLineDash([]);
-
-    // Draw grid lines (rule of thirds)
-    ctx.strokeStyle = "rgba(124, 58, 237, 0.25)";
-    ctx.lineWidth = 0.5;
-    for (let i = 1; i < 3; i++) {
-      const gx = box.x + (box.width / 3) * i;
-      const gy = box.y + (box.height / 3) * i;
-      ctx.beginPath();
-      ctx.moveTo(gx, box.y);
-      ctx.lineTo(gx, box.y + box.height);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(box.x, gy);
-      ctx.lineTo(box.x + box.width, gy);
-      ctx.stroke();
-    }
-
-    // Draw corner handles
-    const handleSize = 10;
-    const corners = [
-      { x: box.x, y: box.y },
-      { x: box.x + box.width, y: box.y },
-      { x: box.x, y: box.y + box.height },
-      { x: box.x + box.width, y: box.y + box.height },
-    ];
-    ctx.fillStyle = "#7c3aed";
-    corners.forEach((c) => {
-      ctx.fillRect(c.x - handleSize / 2, c.y - handleSize / 2, handleSize, handleSize);
-    });
-
-    // Show dimension labels at bottom-right of crop area
-    ctx.fillStyle = "rgba(124, 58, 237, 0.85)";
-    ctx.font = "11px system-ui, sans-serif";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "bottom";
-    const label = `${Math.round(box.width)} × ${Math.round(box.height)} px`;
-    ctx.fillText(label, box.x + box.width - 4, box.y + box.height - 4);
-  }
 
   // ─── Mouse handlers on canvas ───
   const getCanvasPos = (e: React.MouseEvent<HTMLCanvasElement>): { x: number; y: number } => {
@@ -244,7 +229,7 @@ export function CropPdfWorkspace() {
     const dx = pos.x - dragging.startX;
     const dy = pos.y - dragging.startY;
     const sb = dragging.startBox;
-    let newBox = { ...cropBox };
+    const newBox = { ...cropBox };
 
     const pageW = pages[activePage]?.originalWidth || 1;
     const pageH = pages[activePage]?.originalHeight || 1;
@@ -297,8 +282,6 @@ export function CropPdfWorkspace() {
     const num = Math.max(0, parseInt(value) || 0);
     const pageW = pages[activePage].originalWidth;
     const pageH = pages[activePage].originalHeight;
-
-    setInputValues((prev) => ({ ...prev, [field]: num }));
 
     const newBox = { ...cropBox };
     switch (field) {
@@ -472,7 +455,7 @@ export function CropPdfWorkspace() {
                   <input
                     type="number"
                     min={0}
-                    value={inputValues.x}
+                    value={Math.round(cropBox.x)}
                     onChange={(e) => handleNumericChange("x", e.target.value)}
                     className="w-full rounded-md border border-purple-300 px-2 py-1 text-xs text-gray-700 focus:border-purple-500 focus:outline-none dark:border-purple-700 dark:bg-gray-800 dark:text-gray-200"
                   />
@@ -482,7 +465,7 @@ export function CropPdfWorkspace() {
                   <input
                     type="number"
                     min={0}
-                    value={inputValues.y}
+                    value={Math.round(cropBox.y)}
                     onChange={(e) => handleNumericChange("y", e.target.value)}
                     className="w-full rounded-md border border-purple-300 px-2 py-1 text-xs text-gray-700 focus:border-purple-500 focus:outline-none dark:border-purple-700 dark:bg-gray-800 dark:text-gray-200"
                   />
@@ -492,7 +475,7 @@ export function CropPdfWorkspace() {
                   <input
                     type="number"
                     min={40}
-                    value={inputValues.w}
+                    value={Math.round(cropBox.width)}
                     onChange={(e) => handleNumericChange("w", e.target.value)}
                     className="w-full rounded-md border border-purple-300 px-2 py-1 text-xs text-gray-700 focus:border-purple-500 focus:outline-none dark:border-purple-700 dark:bg-gray-800 dark:text-gray-200"
                   />
@@ -502,7 +485,7 @@ export function CropPdfWorkspace() {
                   <input
                     type="number"
                     min={40}
-                    value={inputValues.h}
+                    value={Math.round(cropBox.height)}
                     onChange={(e) => handleNumericChange("h", e.target.value)}
                     className="w-full rounded-md border border-purple-300 px-2 py-1 text-xs text-gray-700 focus:border-purple-500 focus:outline-none dark:border-purple-700 dark:bg-gray-800 dark:text-gray-200"
                   />

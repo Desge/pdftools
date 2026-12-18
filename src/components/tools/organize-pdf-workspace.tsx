@@ -26,8 +26,8 @@ export function OrganizePdfWorkspace() {
   const [result, setResult] = useState<Uint8Array | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [dragOverPos, setDragOverPos] = useState<"before" | "after" | null>(null);
   const dragItem = useRef<string | null>(null);
-  const dragOverPos = useRef<"before" | "after" | null>(null);
 
   const params = useParams();
   const locale = (params?.locale as string) || "en";
@@ -58,7 +58,7 @@ export function OrganizePdfWorkspace() {
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         const ctx = canvas.getContext("2d")!;
-        await (page.render as any)({ canvasContext: ctx, viewport }).promise;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
         items.push({
           index: i - 1,
@@ -99,13 +99,13 @@ export function OrganizePdfWorkspace() {
     // Determine position (before/after)
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const midY = rect.top + rect.height / 2;
-    dragOverPos.current = e.clientY < midY ? "before" : "after";
+    setDragOverPos(e.clientY < midY ? "before" : "after");
     setDragOverId(id);
   };
 
   const onDragLeave = () => {
     setDragOverId(null);
-    dragOverPos.current = null;
+    setDragOverPos(null);
   };
 
   const onDrop = (e: React.DragEvent, targetId: string) => {
@@ -123,7 +123,7 @@ export function OrganizePdfWorkspace() {
       if (sourceIdx === -1 || targetIdx === -1) return prev;
 
       const [moved] = newPages.splice(sourceIdx, 1);
-      const insertAt = dragOverPos.current === "before" ? targetIdx : targetIdx + 1;
+      const insertAt = dragOverPos === "before" ? targetIdx : targetIdx + 1;
       // Adjust if source was before target
       const finalIdx = sourceIdx < targetIdx ? insertAt - 1 : insertAt;
       newPages.splice(finalIdx >= 0 ? finalIdx : 0, 0, moved);
@@ -132,13 +132,13 @@ export function OrganizePdfWorkspace() {
 
     dragItem.current = null;
     setDragOverId(null);
-    dragOverPos.current = null;
+    setDragOverPos(null);
   };
 
   const onDragEnd = () => {
     dragItem.current = null;
     setDragOverId(null);
-    dragOverPos.current = null;
+    setDragOverPos(null);
   };
 
   // Process reordered pages into new PDF
@@ -229,7 +229,7 @@ export function OrganizePdfWorkspace() {
                 onDragEnd={onDragEnd}
                 className={`group relative cursor-grab active:cursor-grabbing rounded-xl border-2 transition-all duration-150 ${
                   dragOverId === page.id
-                    ? dragOverPos.current === "before"
+                    ? dragOverPos === "before"
                       ? "border-t-purple-500 shadow-lg"
                       : "border-b-purple-500 shadow-lg"
                     : "border-transparent hover:border-purple-300 hover:shadow-md"

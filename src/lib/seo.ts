@@ -5,6 +5,7 @@ import { SUPPORTED_LOCALES } from "./i18n";
 
 const SITE_NAME = "toolconv — Free Online PDF Tools";
 export const SITE_URL = "https://pdf.toolconv.com";
+export const ROOT_SITE_URL = "https://toolconv.com";
 const SITE_DESCRIPTION =
   "Free online PDF tools that run entirely in your browser. Merge, split, compress, convert, and edit PDFs — no upload, no sign-up, 100% private.";
 
@@ -84,6 +85,22 @@ export function baseMeta(): Metadata {
   };
 }
 
+/** 24 个工具页权威归并到根站 toolconv.com：zh 保留语言前缀，其余 11 语回落英文根路径 */
+export function toolRootCanonical(locale: string, slug: string) {
+  const enUrl = `${ROOT_SITE_URL}/tools/${slug}/`;
+  const zhUrl = `${ROOT_SITE_URL}/zh/tools/${slug}/`;
+  const isZh = locale === "zh";
+  return {
+    canonical: isZh ? zhUrl : enUrl,
+    languages: {
+      "x-default": enUrl,
+      en: enUrl,
+      zh: zhUrl,
+    } as Record<string, string>,
+    homeUrl: isZh ? `${ROOT_SITE_URL}/zh/` : `${ROOT_SITE_URL}/`,
+  };
+}
+
 /** SEO metadata for a tool page */
 export function toolMeta(tool: ToolMeta, locale: string = "en"): Metadata {
   const title = tool.title;
@@ -158,7 +175,7 @@ export function toolJsonLd(tool: ToolMeta, locale: string = "en"): object {
     "@type": "SoftwareApplication",
     name: tool.title,
     description: tool.longDescription,
-    url: `${SITE_URL}/${locale}/tools/${tool.slug}/`,
+    url: toolRootCanonical(locale, tool.slug).canonical,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web Browser",
     offers: {

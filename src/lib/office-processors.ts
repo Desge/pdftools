@@ -220,7 +220,6 @@ export const epubToPdfProcessor: ToolProcessor = async (files, onProgress) => {
     onProgress?.("Rendering EPUB pages...");
 
     // Get spine items and render each to Canvas then PDF
-    const spine = book.spine as any;
     const doc = await PDFDocument.create();
 
     // epubjs spine is accessible via book.spine

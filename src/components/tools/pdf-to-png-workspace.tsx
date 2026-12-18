@@ -59,7 +59,7 @@ export function PdfToPngWorkspace() {
         canvas.height = viewport.height;
         const ctx = canvas.getContext("2d")!;
 
-        await (page.render as any)({ canvasContext: ctx, viewport }).promise;
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
         const dataUrl = canvas.toDataURL("image/png");
         const raw = atob(dataUrl.split(",")[1]);
