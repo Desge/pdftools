@@ -369,7 +369,7 @@ test('out/_worker.js、out/_routes.json、out/_headers 均已正确导出并符�
   assert.equal(staticHeaders.get('Cache-Control'), 'public, max-age=31536000, immutable');
 });
 
-test('源码所有 next/link 导入均收口至 AppLink，且静态 HTML 保留标准可抓取 <a>', () => {
+test('源码零直接 next/link 导入且统一收口至 AppLink，静态 HTML 保留带尾斜线的标准可抓取 <a>', () => {
   const srcFiles = walkFiles(SRC_DIR).filter((file) => /\.(ts|tsx|js|jsx|mts|mjs)$/.test(file));
   const allowedLinkFile = path.join(SRC_DIR, 'components', 'AppLink.tsx');
   const offenders = [];
@@ -377,18 +377,32 @@ test('源码所有 next/link 导入均收口至 AppLink，且静态 HTML 保留�
   for (const file of srcFiles) {
     const content = readFileSync(file, 'utf8');
     if (/from\s+['"]next\/link['"]|require\(\s*['"]next\/link['"]\s*\)/.test(content)) {
-      if (file !== allowedLinkFile) {
-        offenders.push(path.relative(ROOT_DIR, file));
-      }
+      offenders.push(path.relative(ROOT_DIR, file));
     }
   }
-  assert.deepEqual(offenders, [], `发现未通过 AppLink 收口的 next/link 导入: ${offenders.join(', ')}`);
+  assert.deepEqual(offenders, [], `发现直接导入 next/link 的文件（应统一使用原生 <a> 版 AppLink）: ${offenders.join(', ')}`);
 
   const appLinkSource = readFileSync(allowedLinkFile, 'utf8');
-  assert.match(appLinkSource, /prefetch\s*=\s*false/);
+  assert.match(appLinkSource, /<a\s+href=\{normalizeInternalHref\(href\)\}/);
 
   const enHtml = readFileSync(path.join(OUT_DIR, 'en', 'index.html'), 'utf8');
-  assert.match(enHtml, /<a\b[^>]*href="\/en\/tools\/pdf-to-word"/);
+  assert.match(enHtml, /<a\b[^>]*href="\/en\/tools\/pdf-to-word\/"/);
+  assert.match(enHtml, /<a\b[^>]*href="\/en\/tools\/merge-pdf\/"/);
+  assert.match(enHtml, /<a\b[^>]*href="\/en\/"[^>]*>/);
 
-  assert.match(enHtml, /<a\b[^>]*href="\/en"[^>]*>/);
+  // 确认 header 内经 AppLink 渲染的站内页面链接均已补齐规范尾斜线
+  const headerHtml = enHtml.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+  assert.ok(headerHtml, 'en/index.html 缺少 <header>');
+  assert.doesNotMatch(headerHtml, /<a\b[^>]*href="\/en\/tools\/merge-pdf"/);
+  assert.doesNotMatch(headerHtml, /<a\b[^>]*href="\/en\/convert\/pdf-to-jpg"/);
+
+  // 确认 out/ 中不再残留 Next.js RSC payload 文件，且 robots.txt / ads.txt 完好
+  const allOutFiles = walkFiles(OUT_DIR).map((file) => path.relative(OUT_DIR, file).split(path.sep).join('/'));
+  const leftoverRsc = allOutFiles.filter((rel) => {
+    const base = path.posix.basename(rel);
+    return base === 'index.txt' || (base.startsWith('__next.') && base.endsWith('.txt'));
+  });
+  assert.deepEqual(leftoverRsc, [], `out/ 仍残留 RSC payload 文件: ${leftoverRsc.slice(0, 5).join(', ')}`);
+  assert.ok(allOutFiles.includes('robots.txt'));
+  assert.ok(allOutFiles.includes('ads.txt'));
 });

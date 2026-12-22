@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/check-pages-limits.mjs",
+    "build": "next build && node scripts/prune-rsc-payloads.mjs && node scripts/check-pages-limits.mjs",
+    "prune:rsc": "node scripts/prune-rsc-payloads.mjs",
     "check:limits": "node scripts/check-pages-limits.mjs",
     "start": "next start",
     "lint": "eslint",
