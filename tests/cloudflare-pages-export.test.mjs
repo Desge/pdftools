@@ -406,3 +406,115 @@ test('源码零直接 next/link 导入且统一收口至 AppLink，静态 HTML �
   assert.ok(allOutFiles.includes('robots.txt'));
   assert.ok(allOutFiles.includes('ads.txt'));
 });
+
+function decodeHtmlEntities(text) {
+  return text
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number.parseInt(dec, 10)))
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"');
+}
+
+function extractSeoTags(html) {
+  const lang = html.match(/<html[^>]*\blang="([^"]+)"/i)?.[1] ?? null;
+  const dir = html.match(/<html[^>]*\bdir="([^"]+)"/i)?.[1] ?? null;
+  const title = decodeHtmlEntities(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? '');
+  const description = decodeHtmlEntities(
+    html.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/i)?.[1] ?? '',
+  );
+  const canonical = html.match(/<link[^>]*rel="canonical"[^>]*href="([^"]*)"/i)?.[1] ?? null;
+  const ogTitle = decodeHtmlEntities(
+    html.match(/<meta[^>]*property="og:title"[^>]*content="([^"]*)"/i)?.[1] ?? '',
+  );
+  const ogUrl = html.match(/<meta[^>]*property="og:url"[^>]*content="([^"]*)"/i)?.[1] ?? null;
+  const hreflangs = Object.fromEntries(
+    [...html.matchAll(/<link[^>]*rel="alternate"[^>]*hrefLang="([^"]+)"[^>]*href="([^"]+)"/gi)].map(
+      (match) => [match[1], match[2]],
+    ),
+  );
+  return { lang, dir, title, description, canonical, ogTitle, ogUrl, hreflangs };
+}
+
+test('全部 12 语种静态页面输出正确的 <html lang> 与 dir 属性', () => {
+  for (const locale of SUPPORTED_LOCALES) {
+    const expectedDir = locale === 'ar' ? 'rtl' : 'ltr';
+    const htmlFiles = walkFiles(path.join(OUT_DIR, locale)).filter((file) =>
+      file.endsWith('.html'),
+    );
+    assert.ok(htmlFiles.length > 0, `${locale}/ 下不应为空`);
+    for (const file of htmlFiles) {
+      const html = readFileSync(file, 'utf8');
+      const rel = path.relative(OUT_DIR, file);
+      assert.equal(
+        html.match(/<html[^>]*\blang="([^"]+)"/i)?.[1],
+        locale,
+        `${rel} <html lang> 应为 ${locale}`,
+      );
+      assert.equal(
+        html.match(/<html[^>]*\bdir="([^"]+)"/i)?.[1],
+        expectedDir,
+        `${rel} <html dir> 应为 ${expectedDir}`,
+      );
+    }
+  }
+});
+
+test('12 语种首页、定价页与 1,284 个转换页具备规范 canonical、hreflang、本地化标题与描述', () => {
+  const homeTitles = new Set();
+  const pricingTitles = new Set();
+
+  for (const locale of SUPPORTED_LOCALES) {
+    // 首页
+    const homeUrl = `https://pdf.toolconv.com/${locale}/`;
+    const home = extractSeoTags(readFileSync(path.join(OUT_DIR, locale, 'index.html'), 'utf8'));
+    assert.equal(home.canonical, homeUrl, `${locale}/ canonical 必须自引用`);
+    assert.equal(home.ogUrl, homeUrl, `${locale}/ og:url 必须自引用`);
+    assert.equal(Object.keys(home.hreflangs).length, 13, `${locale}/ hreflang 应为 13 项`);
+    assert.equal(home.hreflangs[locale], homeUrl, `${locale}/ hreflang 必须含 self`);
+    assert.ok(home.title.length > 0 && home.title.length <= 60, `${locale}/ title 长度异常: ${home.title}`);
+    assert.equal((home.title.match(/toolconv/g) || []).length, 1, `${locale}/ title 品牌重复: ${home.title}`);
+    assert.equal((home.ogTitle.match(/toolconv/g) || []).length, 1, `${locale}/ og:title 品牌重复: ${home.ogTitle}`);
+    assert.ok(home.description.length > 0 && home.description.length <= 160, `${locale}/ description 过长`);
+    assert.ok(!homeTitles.has(home.title), `${locale}/ 首页 title 与其他语种重复: ${home.title}`);
+    homeTitles.add(home.title);
+
+    // 定价页
+    const pricingUrl = `https://pdf.toolconv.com/${locale}/pricing/`;
+    const pricing = extractSeoTags(
+      readFileSync(path.join(OUT_DIR, locale, 'pricing', 'index.html'), 'utf8'),
+    );
+    assert.equal(pricing.canonical, pricingUrl, `${locale}/pricing/ canonical 必须自引用`);
+    assert.equal(pricing.ogUrl, pricingUrl, `${locale}/pricing/ og:url 必须自引用`);
+    assert.equal(Object.keys(pricing.hreflangs).length, 13, `${locale}/pricing/ hreflang 应为 13 项`);
+    assert.equal(pricing.hreflangs[locale], pricingUrl, `${locale}/pricing/ hreflang 必须含 self`);
+    assert.ok(pricing.title.length > 0 && pricing.title.length <= 60, `${locale}/pricing/ title 长度异常: ${pricing.title}`);
+    assert.equal((pricing.title.match(/toolconv/g) || []).length, 1, `${locale}/pricing/ title 品牌重复: ${pricing.title}`);
+    assert.equal((pricing.ogTitle.match(/toolconv/g) || []).length, 1, `${locale}/pricing/ og:title 品牌重复: ${pricing.ogTitle}`);
+    assert.ok(pricing.description.length > 0 && pricing.description.length <= 160, `${locale}/pricing/ description 过长`);
+    assert.ok(!pricingTitles.has(pricing.title), `${locale}/pricing/ title 与其他语种重复: ${pricing.title}`);
+    assert.ok(!homeTitles.has(pricing.title), `${locale}/pricing/ title 与首页冲突: ${pricing.title}`);
+    pricingTitles.add(pricing.title);
+
+    // 转换页
+    const convRoot = path.join(OUT_DIR, locale, 'convert');
+    const slugs = readdirSync(convRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+    for (const slug of slugs) {
+      const convUrl = `https://pdf.toolconv.com/${locale}/convert/${slug}/`;
+      const conv = extractSeoTags(readFileSync(path.join(convRoot, slug, 'index.html'), 'utf8'));
+      assert.equal(conv.canonical, convUrl, `${locale}/convert/${slug}/ canonical 必须自引用`);
+      assert.equal(Object.keys(conv.hreflangs).length, 13, `${locale}/convert/${slug}/ hreflang 应为 13 项`);
+      assert.equal(conv.hreflangs[locale], convUrl, `${locale}/convert/${slug}/ hreflang 必须含 self`);
+      assert.ok(conv.title.length > 0 && conv.title.length <= 60, `${locale}/convert/${slug}/ title 过长: ${conv.title}`);
+      assert.equal((conv.title.match(/toolconv/g) || []).length, 1, `${locale}/convert/${slug}/ title 品牌重复: ${conv.title}`);
+      assert.equal((conv.ogTitle.match(/toolconv/g) || []).length, 1, `${locale}/convert/${slug}/ og:title 品牌重复: ${conv.ogTitle}`);
+      assert.ok(conv.description.length > 0 && conv.description.length <= 160, `${locale}/convert/${slug}/ description 过长: ${conv.description.length}`);
+      if (locale !== 'en') {
+        assert.ok(!conv.title.includes('Free Online'), `${locale}/convert/${slug}/ 标题含英文残留: ${conv.title}`);
+      }
+    }
+  }
+});

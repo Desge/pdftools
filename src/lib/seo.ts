@@ -1,7 +1,7 @@
 // ─── SEO Utilities: metadata, JSON-LD, titles ───
 import type { Metadata } from "next";
 import type { ToolMeta, ConversionPair } from "./types";
-import { SUPPORTED_LOCALES } from "./i18n";
+import { SUPPORTED_LOCALES, t } from "./i18n";
 
 const SITE_NAME = "toolconv — Free Online PDF Tools";
 export const SITE_URL = "https://pdf.toolconv.com";
@@ -132,10 +132,106 @@ export function toolMeta(tool: ToolMeta, locale: string = "en"): Metadata {
   };
 }
 
+const MAX_META_DESCRIPTION_LENGTH = 160;
+
+/**
+ * 将 meta description 收敛到 160 字符以内，优先按破折号分句或词边界截断，避免截断单词
+ */
+function clampMetaDescription(raw: string, max: number = MAX_META_DESCRIPTION_LENGTH): string {
+  const text = raw.replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+
+  const dashIdx = text.lastIndexOf(" — ");
+  if (dashIdx > 0 && dashIdx <= max) {
+    const head = text.slice(0, dashIdx).trim();
+    const withPeriod = /[.!?。！？।]$/.test(head) ? head : `${head}.`;
+    if (withPeriod.length <= max) return withPeriod;
+    if (head.length <= max) return head;
+  }
+
+  const sliced = text.slice(0, max);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const cut = lastSpace > max * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  return cut.replace(/[,;:，、—\s-]+$/, "").trim();
+}
+
+/** SEO metadata for a locale homepage */
+export function homeMeta(locale: string = "en"): Metadata {
+  const dict = t(locale);
+  const title = dict.site.tagline;
+  const fullTitle = `${title} | ${dict.site.name}`;
+  const desc = clampMetaDescription(dict.site.description);
+  const url = `${SITE_URL}/${locale}/`;
+
+  return {
+    // [locale]/page.tsx 与 [locale]/layout.tsx 同段，title.template 不生效，需显式使用 absolute
+    title: { absolute: fullTitle },
+    description: desc,
+    alternates: {
+      canonical: url,
+      languages: hreflangAlternates("/", locale),
+    },
+    openGraph: {
+      type: "website",
+      siteName: dict.site.name,
+      title: fullTitle,
+      description: desc,
+      url,
+      locale: ogLocale(locale),
+      images: [{ url: OG_IMAGE, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: desc,
+      images: [OG_IMAGE],
+    },
+  };
+}
+
+/** SEO metadata for a locale pricing page */
+export function pricingMeta(locale: string = "en"): Metadata {
+  const dict = t(locale);
+  const title = `${dict.pages.pricing.title} — ${dict.site.tagline}`;
+  const fullTitle = `${title} | ${dict.site.name}`;
+  const desc = clampMetaDescription(dict.pages.pricing.freeDesc);
+  const url = `${SITE_URL}/${locale}/pricing/`;
+
+  return {
+    title,
+    description: desc,
+    alternates: {
+      canonical: url,
+      languages: hreflangAlternates("/pricing/", locale),
+    },
+    openGraph: {
+      type: "website",
+      siteName: dict.site.name,
+      title: fullTitle,
+      description: desc,
+      url,
+      locale: ogLocale(locale),
+      images: [{ url: OG_IMAGE, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: desc,
+      images: [OG_IMAGE],
+    },
+  };
+}
+
 /** SEO metadata for a conversion page */
 export function conversionMeta(pair: ConversionPair, locale: string = "en"): Metadata {
-  const title = `${pair.from.name} to ${pair.to.name} Converter — Free Online | toolconv`;
-  const desc = `Convert ${pair.from.name} to ${pair.to.name} online, free, and 100% private. No upload required — all processing happens in your browser.`;
+  const dict = t(locale);
+  // 品牌后缀由 [locale]/layout.tsx 的 title.template ("%s | toolconv") 统一追加，避免重复
+  const title = `${pair.from.name} → ${pair.to.name} ${dict.convert.converter} — ${dict.convert.free}`;
+  const fullTitle = `${title} | ${dict.site.name}`;
+  const subtitleText = dict.convert.subtitle(pair.from.name, pair.to.ext);
+  const sep = /[，、]$/.test(subtitleText) ? "" : " ";
+  const endPunct = locale === "zh" || locale === "ja" ? "。" : ".";
+  const desc = clampMetaDescription(`${subtitleText}${sep}${dict.convert.noUpload}${endPunct}`);
   const url = `${SITE_URL}/${locale}/convert/${pair.slug}/`;
 
   return {
@@ -152,7 +248,7 @@ export function conversionMeta(pair: ConversionPair, locale: string = "en"): Met
       languages: hreflangAlternates(`/convert/${pair.slug}/`, locale),
     },
     openGraph: {
-      title: `${title} — Free Online | toolconv`,
+      title: fullTitle,
       description: desc,
       url,
       locale: ogLocale(locale),
@@ -161,7 +257,7 @@ export function conversionMeta(pair: ConversionPair, locale: string = "en"): Met
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: fullTitle,
       description: desc,
       images: [toolOgImage(pair.slug)],
     },

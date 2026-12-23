@@ -29,13 +29,7 @@ export async function generateMetadata({
   const slug = formats.join("-to-");
   const pair = ALL_CONVERSIONS.find((c) => c.slug === slug);
   if (!pair || !pair.clientSide || pair.quality < 3) return {};
-  const meta = conversionMeta(pair, locale);
-  // Use locale-aware name for conversion page title
-  const dict = t(locale);
-  if (meta.title && typeof meta.title === 'string') {
-    meta.title = `${pair.from.name} to ${pair.to.name} ${dict.convert.converter} — Free Online | toolconv`;
-  }
-  return meta;
+  return conversionMeta(pair, locale);
 }
 
 export default async function ConversionPage({

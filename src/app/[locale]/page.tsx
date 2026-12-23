@@ -2,13 +2,24 @@
 // Only the interactive category tabs + tool grid are client-side.
 import { VISIBLE_TOOLS, getToolsByCategory } from "@/lib/tools";
 import { t, DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/lib/i18n";
-import { siteJsonLd } from "@/lib/seo";
+import { homeMeta, siteJsonLd } from "@/lib/seo";
 import type { LangDict } from "@/lib/i18n";
+import type { Metadata } from "next";
 import { InteractiveTools } from "./home-interactive";
 import { AdBanner } from "@/components/ads/AdBanner";
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const lang = SUPPORTED_LOCALES.find((l) => l === locale) ?? DEFAULT_LOCALE;
+  return homeMeta(lang);
 }
 
 export default async function HomePage({

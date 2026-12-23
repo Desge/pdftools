@@ -1,8 +1,20 @@
 // ─── Pricing Page (server component) ───
-import { SUPPORTED_LOCALES, t } from "@/lib/i18n";
+import type { Metadata } from "next";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, t } from "@/lib/i18n";
+import { pricingMeta } from "@/lib/seo";
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const lang = SUPPORTED_LOCALES.find((l) => l === locale) ?? DEFAULT_LOCALE;
+  return pricingMeta(lang);
 }
 
 export default async function PricingPage({
