@@ -352,6 +352,8 @@ test('out/_worker.js、out/_routes.json、out/_headers 均已正确导出并符�
     '/robots.txt',
     '/sitemap.xml',
     '/ads.txt',
+    '/llms.txt',
+    '/llms-full.txt',
     '/manifest.json',
     '/favicon.ico',
     '/og-image.png',
@@ -517,4 +519,56 @@ test('12 语种首页、定价页与 1,284 个转换页具备规范 canonical、
       }
     }
   }
+});
+
+test('12 语种转换列表页、指南列表页与 about/contact/privacy/terms 静态页具备规范元数据', () => {
+  const pageKeys = ['convert', 'guides', 'about', 'contact', 'privacy', 'terms'];
+  const titleSets = Object.fromEntries(pageKeys.map((key) => [key, new Set()]));
+  const homeAndPricingTitles = new Set();
+
+  for (const locale of SUPPORTED_LOCALES) {
+    const home = extractSeoTags(readFileSync(path.join(OUT_DIR, locale, 'index.html'), 'utf8'));
+    const pricing = extractSeoTags(readFileSync(path.join(OUT_DIR, locale, 'pricing', 'index.html'), 'utf8'));
+    homeAndPricingTitles.add(home.title);
+    homeAndPricingTitles.add(pricing.title);
+
+    const localeTitles = new Set();
+    for (const pageKey of pageKeys) {
+      const pageUrl = `https://pdf.toolconv.com/${locale}/${pageKey}/`;
+      const tags = extractSeoTags(
+        readFileSync(path.join(OUT_DIR, locale, pageKey, 'index.html'), 'utf8'),
+      );
+      assert.equal(tags.lang, locale, `${locale}/${pageKey}/ html lang 应为 ${locale}`);
+      assert.equal(tags.canonical, pageUrl, `${locale}/${pageKey}/ canonical 必须自引用`);
+      assert.equal(tags.ogUrl, pageUrl, `${locale}/${pageKey}/ og:url 必须与 canonical 一致`);
+      assert.equal(Object.keys(tags.hreflangs).length, 13, `${locale}/${pageKey}/ hreflang 应为 13 项`);
+      assert.equal(tags.hreflangs[locale], pageUrl, `${locale}/${pageKey}/ hreflang 必须含 self`);
+      assert.ok(tags.title.length > 0 && tags.title.length <= 60, `${locale}/${pageKey}/ title 长度异常: ${tags.title}`);
+      assert.equal((tags.title.match(/toolconv/g) || []).length, 1, `${locale}/${pageKey}/ title 品牌重复: ${tags.title}`);
+      assert.equal((tags.ogTitle.match(/toolconv/g) || []).length, 1, `${locale}/${pageKey}/ og:title 品牌重复: ${tags.ogTitle}`);
+      assert.ok(tags.description.length > 0 && tags.description.length <= 160, `${locale}/${pageKey}/ description 长度异常: ${tags.description.length}`);
+      assert.ok(!titleSets[pageKey].has(tags.title), `${locale}/${pageKey}/ title 与其他语种重复: ${tags.title}`);
+      assert.ok(!localeTitles.has(tags.title), `${locale}/${pageKey}/ title 与同语种其他页重复: ${tags.title}`);
+      assert.ok(!homeAndPricingTitles.has(tags.title), `${locale}/${pageKey}/ title 与首页/定价页冲突: ${tags.title}`);
+      if (locale !== 'en') {
+        assert.ok(!tags.title.includes('Free Online'), `${locale}/${pageKey}/ title 含英文残留: ${tags.title}`);
+      }
+      titleSets[pageKey].add(tags.title);
+      localeTitles.add(tags.title);
+    }
+  }
+});
+
+test('out/llms.txt 与 out/llms-full.txt 已正确导出且不包含未实现服务端转换声明', () => {
+  const llms = readFileSync(path.join(OUT_DIR, 'llms.txt'), 'utf8');
+  const llmsFull = readFileSync(path.join(OUT_DIR, 'llms-full.txt'), 'utf8');
+  assert.ok(llms.includes('# toolconv PDF (pdf.toolconv.com)'));
+  assert.ok(llms.includes('https://pdf.toolconv.com/en/convert/'));
+  assert.ok(llms.includes('https://pdf.toolconv.com/en/guides/'));
+  assert.ok(llms.includes('https://pdf.toolconv.com/llms-full.txt'));
+  assert.ok(llms.includes('https://pdf.toolconv.com/sitemap.xml'));
+  assert.ok(llmsFull.includes('107'));
+  assert.ok(llmsFull.includes('https://pdf.toolconv.com/en/convert/pdf-to-jpg/'));
+  assert.ok(!llmsFull.includes('/convert/pdf-to-ppt/'));
+  assert.ok(!llmsFull.includes('/convert/pdf-to-excel/'));
 });

@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { SITE_URL, hreflangAlternates, ogLocale } from "./seo";
 import { getGuideLocales, hasGuideLocale, type GuideEntry } from "./guides";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, t } from "./i18n";
 
 function guideHreflangAlternates(guide: GuideEntry): NonNullable<Metadata["alternates"]>["languages"] {
   const path = `/guides/${guide.slug}/`;
@@ -49,9 +50,17 @@ export function guideMeta(guide: GuideEntry, locale: string = "en"): Metadata {
 
 /** SEO metadata for the guides listing page */
 export function guidesListMeta(locale: string = "en"): Metadata {
-  const title = "Guides & Tutorials — Free Online Tips | toolconv";
-  const desc = "Browse our collection of step-by-step guides and tutorials for image and PDF processing. Learn tips and best practices.";
-  const url = `${SITE_URL}/${locale}/guides/`;
+  const lang = SUPPORTED_LOCALES.find((l) => l === locale) ?? DEFAULT_LOCALE;
+  const dict = t(lang);
+  const siteName = dict.site.name;
+  // 品牌后缀由 [locale]/layout.tsx 的 title.template ("%s | toolconv") 统一追加，避免重复
+  const candidate = `${dict.guides.title} — PDF`;
+  const title =
+    `${candidate} | ${siteName}`.length <= 60 ? candidate : dict.guides.title;
+  const fullTitle = `${title} | ${siteName}`;
+  const rawDesc = dict.guides.description.replace(/\s+/g, " ").trim();
+  const desc = rawDesc.length <= 160 ? rawDesc : rawDesc.slice(0, 157).trimEnd() + "...";
+  const url = `${SITE_URL}/${lang}/guides/`;
 
   return {
     title,
@@ -59,19 +68,20 @@ export function guidesListMeta(locale: string = "en"): Metadata {
     keywords: ["guides", "tutorials", "image processing tips", "PDF guides", "online tools guides"],
     alternates: {
       canonical: url,
-      languages: hreflangAlternates("/guides/", locale),
+      languages: hreflangAlternates("/guides/", lang),
     },
     openGraph: {
-      title: `Guides & Tutorials | toolconv`,
+      title: fullTitle,
       description: desc,
       url,
-      locale: ogLocale(locale),
+      siteName,
+      locale: ogLocale(lang),
       type: "website",
       images: [{ url: `${SITE_URL}/og/default.png`, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Guides & Tutorials | toolconv",
+      title: fullTitle,
       description: desc,
       images: [`${SITE_URL}/og/default.png`],
     },

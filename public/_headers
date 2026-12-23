@@ -12,6 +12,12 @@
 /ads.txt
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
 
+/llms.txt
+  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
+
+/llms-full.txt
+  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
+
 /manifest.json
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
 

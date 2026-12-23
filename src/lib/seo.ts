@@ -222,6 +222,106 @@ export function pricingMeta(locale: string = "en"): Metadata {
   };
 }
 
+const MAX_TITLE_LENGTH = 60;
+
+/** 生成带本地化品牌且不超过 60 字符、无重复品牌的标题（区分模板追加与 absolute） */
+function buildLocalizedTitle(
+  rawTitle: string,
+  siteName: string,
+  tagline?: string,
+): { titleField: Metadata["title"]; fullTitle: string } {
+  const hasBrand = rawTitle.includes(siteName);
+  if (hasBrand) {
+    const withTagline = tagline ? `${rawTitle} — ${tagline}` : rawTitle;
+    const fullTitle = withTagline.length <= MAX_TITLE_LENGTH ? withTagline : rawTitle;
+    return { titleField: { absolute: fullTitle }, fullTitle };
+  }
+
+  const candidate = tagline ? `${rawTitle} — ${tagline}` : rawTitle;
+  const candidateFull = `${candidate} | ${siteName}`;
+  const title = candidateFull.length <= MAX_TITLE_LENGTH ? candidate : rawTitle;
+  return { titleField: title, fullTitle: `${title} | ${siteName}` };
+}
+
+/** SEO metadata for the convert listing page (/[locale]/convert/) */
+export function convertIndexMeta(locale: string = "en"): Metadata {
+  const dict = t(locale);
+  const siteName = dict.site.name;
+  const primary = `${dict.header.convert} — ${dict.site.tagline}`;
+  const fallback = `${dict.header.convert} PDF — ${dict.convert.free}`;
+  const title =
+    `${primary} | ${siteName}`.length <= MAX_TITLE_LENGTH
+      ? primary
+      : `${fallback} | ${siteName}`.length <= MAX_TITLE_LENGTH
+        ? fallback
+        : dict.header.convert;
+  const fullTitle = `${title} | ${siteName}`;
+  const desc = clampMetaDescription(dict.convert.subtitleGeneric || dict.site.description);
+  const url = `${SITE_URL}/${locale}/convert/`;
+
+  return {
+    title,
+    description: desc,
+    alternates: {
+      canonical: url,
+      languages: hreflangAlternates("/convert/", locale),
+    },
+    openGraph: {
+      type: "website",
+      siteName,
+      title: fullTitle,
+      description: desc,
+      url,
+      locale: ogLocale(locale),
+      images: [{ url: OG_IMAGE, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: desc,
+      images: [OG_IMAGE],
+    },
+  };
+}
+
+export type StaticPageKey = "about" | "contact" | "privacy" | "terms";
+
+/** SEO metadata for static locale pages (about / contact / privacy / terms) */
+export function staticPageMeta(page: StaticPageKey, locale: string = "en"): Metadata {
+  const dict = t(locale);
+  const siteName = dict.site.name;
+  const pageDict = dict.pages[page];
+  const rawDesc = "subtitle" in pageDict ? pageDict.subtitle : pageDict.intro;
+  const desc = clampMetaDescription(rawDesc);
+  const { titleField, fullTitle } = buildLocalizedTitle(pageDict.title, siteName, dict.site.tagline);
+  const path = `/${page}/`;
+  const url = `${SITE_URL}/${locale}${path}`;
+
+  return {
+    title: titleField,
+    description: desc,
+    alternates: {
+      canonical: url,
+      languages: hreflangAlternates(path, locale),
+    },
+    openGraph: {
+      type: "website",
+      siteName,
+      title: fullTitle,
+      description: desc,
+      url,
+      locale: ogLocale(locale),
+      images: [{ url: OG_IMAGE, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: desc,
+      images: [OG_IMAGE],
+    },
+  };
+}
+
 /** SEO metadata for a conversion page */
 export function conversionMeta(pair: ConversionPair, locale: string = "en"): Metadata {
   const dict = t(locale);

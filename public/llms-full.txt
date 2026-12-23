@@ -1,0 +1,125 @@
+# toolconv PDF (pdf.toolconv.com) — Full Catalog
+
+> Complete reference catalog for pdf.toolconv.com: browser-based PDF utilities, 107 client-side file format conversion pairs, and 8 step-by-step guides across 12 languages.
+> Processing runs locally in the user's browser; files are not uploaded to a server. No sign-up is required.
+
+Supported language prefixes: `/en/`, `/zh/`, `/ja/`, `/ko/`, `/es/`, `/fr/`, `/de/`, `/pt/`, `/ru/`, `/ar/`, `/hi/`, `/it/`.
+
+## Core Pages (English, available in all 12 locales)
+
+- [PDF Tools Home](https://pdf.toolconv.com/en/): Main hub listing all client-side PDF tools.
+- [Convert Directory](https://pdf.toolconv.com/en/convert/): Index of all 107 browser-based format conversion pairs.
+- [Guides & Tutorials](https://pdf.toolconv.com/en/guides/): Library of practical PDF tutorials and checklists.
+- [Pricing](https://pdf.toolconv.com/en/pricing/): Free browser-based tier overview and planned Pro OCR notes.
+- [About toolconv](https://pdf.toolconv.com/en/about/): Mission and privacy-first browser processing model.
+- [Contact Us](https://pdf.toolconv.com/en/contact/): Support and feature request email contact.
+- [Privacy Policy](https://pdf.toolconv.com/en/privacy/): Data handling policy for client-side processing.
+- [Terms of Service](https://pdf.toolconv.com/en/terms/): Terms governing site and tool usage.
+
+## PDF Tools (24 browser-based tools; canonical pages hosted on toolconv.com)
+
+- **Organize**:
+  - [Merge PDF](https://toolconv.com/tools/merge-pdf/): Combine multiple PDF files into a single document in custom order.
+  - [Split PDF](https://toolconv.com/tools/split-pdf/): Split a PDF into individual pages or extract page ranges.
+  - [Organize PDF](https://toolconv.com/tools/organize-pdf/): Reorder or delete pages in a PDF using drag and drop.
+- **Optimize**:
+  - [Compress PDF](https://toolconv.com/tools/compress-pdf/): Reduce PDF file size with selectable compression levels.
+- **Convert**:
+  - [PDF to Word](https://toolconv.com/tools/pdf-to-word/): Extract selectable text from PDF documents into editable DOCX files.
+  - [PDF to JPG](https://toolconv.com/tools/pdf-to-jpg/): Convert PDF pages to JPG images with adjustable quality.
+  - [JPG to PDF](https://toolconv.com/tools/jpg-to-pdf/): Combine JPG/JPEG images into a PDF with page size and orientation options.
+  - [PDF to PNG](https://toolconv.com/tools/pdf-to-png/): Export PDF pages as lossless PNG images.
+  - [PDF to Image](https://toolconv.com/tools/pdf-to-image/): Convert PDF pages to JPG or PNG images with selectable resolution.
+  - [PDF to Text](https://toolconv.com/tools/pdf-to-text/): Extract text content from PDF documents.
+  - [Word to PDF](https://toolconv.com/tools/word-to-pdf/): Convert DOCX Word documents to PDF.
+  - [Excel to PDF](https://toolconv.com/tools/excel-to-pdf/): Convert XLSX spreadsheets to PDF.
+  - [HTML to PDF](https://toolconv.com/tools/html-to-pdf/): Convert HTML content to PDF documents.
+  - [Markdown to PDF](https://toolconv.com/tools/markdown-to-pdf/): Convert Markdown files into formatted PDF documents.
+  - [HEIC to PDF](https://toolconv.com/tools/heic-to-pdf/): Convert HEIC/HEIF photos into PDF documents.
+- **Edit**:
+  - [Edit PDF](https://toolconv.com/tools/edit-pdf/): Add text, images, shapes, and annotations to PDF pages.
+  - [Add Watermark](https://toolconv.com/tools/watermark-pdf/): Stamp text or image watermarks with opacity, size, rotation, and position controls.
+  - [Rotate PDF](https://toolconv.com/tools/rotate-pdf/): Rotate PDF pages by 90°, 180°, or 270°.
+  - [Add Page Numbers](https://toolconv.com/tools/page-numbers/): Insert page numbers with configurable position, format, and start number.
+  - [Crop PDF](https://toolconv.com/tools/crop-pdf/): Trim page margins or select custom crop regions.
+  - [Sign PDF](https://toolconv.com/tools/sign-pdf/): Draw, type, or upload a signature and place it on PDF pages.
+- **Security**:
+  - [Protect PDF](https://toolconv.com/tools/protect-pdf/): Encrypt PDFs with password protection and permission controls.
+  - [Unlock PDF](https://toolconv.com/tools/unlock-pdf/): Remove password protection from a PDF when you know the password.
+- **Intelligence**:
+  - [OCR PDF](https://toolconv.com/tools/ocr-pdf/): Run optical character recognition on scanned PDFs and images (English runs locally).
+
+Note: Server-dependent conversions such as PDF to PowerPoint and PDF to Excel are not active on this static deployment.
+
+## Browser-Based Format Conversions (107 pairs on pdf.toolconv.com)
+
+All listed pairs are available under `https://pdf.toolconv.com/{locale}/convert/{slug}/` in all 12 languages.
+
+### PDF to Other Formats (12)
+
+- [PDF to Plain Text](https://pdf.toolconv.com/en/convert/pdf-to-txt/)
+- [PDF to HTML](https://pdf.toolconv.com/en/convert/pdf-to-html/)
+- [PDF to Markdown](https://pdf.toolconv.com/en/convert/pdf-to-md/)
+- [PDF to JPEG](https://pdf.toolconv.com/en/convert/pdf-to-jpg/)
+- [PDF to PNG](https://pdf.toolconv.com/en/convert/pdf-to-png/)
+- [PDF to WebP](https://pdf.toolconv.com/en/convert/pdf-to-webp/)
+- [PDF to AVIF](https://pdf.toolconv.com/en/convert/pdf-to-avif/)
+- [PDF to BMP](https://pdf.toolconv.com/en/convert/pdf-to-bmp/)
+- [PDF to GIF](https://pdf.toolconv.com/en/convert/pdf-to-gif/)
+- [PDF to TIFF](https://pdf.toolconv.com/en/convert/pdf-to-tiff/)
+- [PDF to HEIC](https://pdf.toolconv.com/en/convert/pdf-to-heic/)
+- [PDF to ICO](https://pdf.toolconv.com/en/convert/pdf-to-ico/)
+
+### Other Formats to PDF (17)
+
+- [Plain Text to PDF](https://pdf.toolconv.com/en/convert/txt-to-pdf/)
+- [Word to PDF](https://pdf.toolconv.com/en/convert/docx-to-pdf/)
+- [Excel to PDF](https://pdf.toolconv.com/en/convert/xlsx-to-pdf/)
+- [HTML to PDF](https://pdf.toolconv.com/en/convert/html-to-pdf/)
+- [Markdown to PDF](https://pdf.toolconv.com/en/convert/md-to-pdf/)
+- [XML to PDF](https://pdf.toolconv.com/en/convert/xml-to-pdf/)
+- [JSON to PDF](https://pdf.toolconv.com/en/convert/json-to-pdf/)
+- [CSV to PDF](https://pdf.toolconv.com/en/convert/csv-to-pdf/)
+- [JPEG to PDF](https://pdf.toolconv.com/en/convert/jpg-to-pdf/)
+- [PNG to PDF](https://pdf.toolconv.com/en/convert/png-to-pdf/)
+- [WebP to PDF](https://pdf.toolconv.com/en/convert/webp-to-pdf/)
+- [AVIF to PDF](https://pdf.toolconv.com/en/convert/avif-to-pdf/)
+- [BMP to PDF](https://pdf.toolconv.com/en/convert/bmp-to-pdf/)
+- [GIF to PDF](https://pdf.toolconv.com/en/convert/gif-to-pdf/)
+- [TIFF to PDF](https://pdf.toolconv.com/en/convert/tiff-to-pdf/)
+- [HEIC to PDF](https://pdf.toolconv.com/en/convert/heic-to-pdf/)
+- [ICO to PDF](https://pdf.toolconv.com/en/convert/ico-to-pdf/)
+
+### Data Format Conversions (6)
+
+- [XML to JSON](https://pdf.toolconv.com/en/convert/xml-to-json/)
+- [XML to CSV](https://pdf.toolconv.com/en/convert/xml-to-csv/)
+- [JSON to XML](https://pdf.toolconv.com/en/convert/json-to-xml/)
+- [JSON to CSV](https://pdf.toolconv.com/en/convert/json-to-csv/)
+- [CSV to XML](https://pdf.toolconv.com/en/convert/csv-to-xml/)
+- [CSV to JSON](https://pdf.toolconv.com/en/convert/csv-to-json/)
+
+### Image Format Conversions (72)
+
+Pairwise browser-based conversions among `jpg`, `png`, `webp`, `avif`, `bmp`, `gif`, `tiff`, `heic`, and `ico` (9 × 8 = 72 pairs). Pattern: `https://pdf.toolconv.com/en/convert/{from}-to-{to}/`.
+
+- From JPEG (`jpg`): `jpg-to-png`, `jpg-to-webp`, `jpg-to-avif`, `jpg-to-bmp`, `jpg-to-gif`, `jpg-to-tiff`, `jpg-to-heic`, `jpg-to-ico`
+- From PNG (`png`): `png-to-jpg`, `png-to-webp`, `png-to-avif`, `png-to-bmp`, `png-to-gif`, `png-to-tiff`, `png-to-heic`, `png-to-ico`
+- From WebP (`webp`): `webp-to-jpg`, `webp-to-png`, `webp-to-avif`, `webp-to-bmp`, `webp-to-gif`, `webp-to-tiff`, `webp-to-heic`, `webp-to-ico`
+- From AVIF (`avif`): `avif-to-jpg`, `avif-to-png`, `avif-to-webp`, `avif-to-bmp`, `avif-to-gif`, `avif-to-tiff`, `avif-to-heic`, `avif-to-ico`
+- From BMP (`bmp`): `bmp-to-jpg`, `bmp-to-png`, `bmp-to-webp`, `bmp-to-avif`, `bmp-to-gif`, `bmp-to-tiff`, `bmp-to-heic`, `bmp-to-ico`
+- From GIF (`gif`): `gif-to-jpg`, `gif-to-png`, `gif-to-webp`, `gif-to-avif`, `gif-to-bmp`, `gif-to-tiff`, `gif-to-heic`, `gif-to-ico`
+- From TIFF (`tiff`): `tiff-to-jpg`, `tiff-to-png`, `tiff-to-webp`, `tiff-to-avif`, `tiff-to-bmp`, `tiff-to-gif`, `tiff-to-heic`, `tiff-to-ico`
+- From HEIC (`heic`): `heic-to-jpg`, `heic-to-png`, `heic-to-webp`, `heic-to-avif`, `heic-to-bmp`, `heic-to-gif`, `heic-to-tiff`, `heic-to-ico`
+- From ICO (`ico`): `ico-to-jpg`, `ico-to-png`, `ico-to-webp`, `ico-to-avif`, `ico-to-bmp`, `ico-to-gif`, `ico-to-tiff`, `ico-to-heic`
+
+## Guides & Tutorials (8 topics, 53 localized pages)
+
+- [How to Merge PDF Files: Combine Documents Effortlessly](https://pdf.toolconv.com/en/guides/how-to-merge-pdf/) (12 languages): Step-by-step guide with ordering, batch merging, and organizing tips.
+- [How to Compress PDF Files: Reduce Size Without Losing Quality](https://pdf.toolconv.com/en/guides/how-to-compress-pdf/) (12 languages): Practical guide to reducing PDF size for email, uploads, and storage.
+- [How to Split PDF Files: Separate Pages Easily](https://pdf.toolconv.com/en/guides/how-to-split-pdf/) (12 languages): Extract specific pages, divide by range, or split every page.
+- [How to Merge PDF Files Without Uploading Them](https://pdf.toolconv.com/en/guides/how-to-merge-pdf-without-uploading/) (en): Privacy-focused local browser workflow for combining sensitive documents.
+- [How to Reduce PDF File Size for Email](https://pdf.toolconv.com/en/guides/how-to-reduce-pdf-size-for-email/) (en): Practical compression settings for Gmail, Outlook, and portals.
+- [PDF to JPG vs PDF to PNG: Which Format Should You Choose?](https://pdf.toolconv.com/en/guides/pdf-to-jpg-vs-pdf-to-png/) (en): Trade-offs for file size, text clarity, transparency, and sharing.
+- [How to Organize PDF Pages Before Sending a Contract](https://pdf.toolconv.com/en/guides/organize-pdf-before-sending-contract/) (en): Checklist for reordering, rotating, deleting, and verifying pages.
+- [Why Some PDF to Word Conversions Lose Formatting](https://pdf.toolconv.com/en/guides/why-pdf-to-word-loses-formatting/) (en): Explains layout, font, table, column, and scanned-page limitations.

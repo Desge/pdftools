@@ -1,0 +1,53 @@
+# toolconv PDF (pdf.toolconv.com)
+
+> Free online PDF tools and browser-based file format converters. No account is required, and files are processed locally in your browser without uploading to a server.
+
+Part of the [toolconv](https://toolconv.com/) family of free web utilities. Available in 12 languages: English (`en`), Chinese (`zh`), Japanese (`ja`), Korean (`ko`), Spanish (`es`), French (`fr`), German (`de`), Portuguese (`pt`), Russian (`ru`), Arabic (`ar`), Hindi (`hi`), and Italian (`it`).
+
+## Main Sections
+
+- [PDF Tools Home](https://pdf.toolconv.com/en/): Browse available browser-based PDF tools (merge, split, organize, compress, edit, watermark, rotate, page numbers, crop, sign, protect, unlock, OCR, and PDF conversion).
+- [File Format Converters](https://pdf.toolconv.com/en/convert/): 107 browser-based conversion pairs across PDF, documents, office files, images, and structured data formats.
+- [Guides & Tutorials](https://pdf.toolconv.com/en/guides/): Step-by-step guides on merging, compressing, splitting, organizing, and converting PDF files.
+- [Pricing](https://pdf.toolconv.com/en/pricing/): Current free browser-based features and planned Pro OCR details.
+- [About](https://pdf.toolconv.com/en/about/): Overview of toolconv's privacy-first, client-side approach.
+- [Contact](https://pdf.toolconv.com/en/contact/): Support and feature request contact information.
+- [Privacy Policy](https://pdf.toolconv.com/en/privacy/): How data is handled for client-side PDF tools.
+- [Terms of Service](https://pdf.toolconv.com/en/terms/): Usage terms for the website and tools.
+
+## Key Conversion Categories
+
+- **PDF to Other Formats (12 pairs)**: PDF to Plain Text, HTML, Markdown, JPEG, PNG, WebP, AVIF, BMP, GIF, TIFF, HEIC, and ICO.
+- **Other Formats to PDF (17 pairs)**: Plain Text, Word (DOCX), Excel (XLSX), HTML, Markdown, XML, JSON, CSV, JPEG, PNG, WebP, AVIF, BMP, GIF, TIFF, HEIC, and ICO to PDF.
+- **Data Conversions (6 pairs)**: Convert between XML, JSON, and CSV.
+- **Image Conversions (72 pairs)**: Convert between JPEG, PNG, WebP, AVIF, BMP, GIF, TIFF, HEIC, and ICO.
+
+## Popular PDF Conversions
+
+- [Word to PDF (DOCX)](https://pdf.toolconv.com/en/convert/docx-to-pdf/): Convert Word documents to PDF in your browser.
+- [PDF to JPEG](https://pdf.toolconv.com/en/convert/pdf-to-jpg/): Convert PDF pages to JPG images in your browser.
+- [PDF to PNG](https://pdf.toolconv.com/en/convert/pdf-to-png/): Export PDF pages as lossless PNG images.
+- [JPEG to PDF](https://pdf.toolconv.com/en/convert/jpg-to-pdf/): Combine JPG images into a PDF document.
+- [PNG to PDF](https://pdf.toolconv.com/en/convert/png-to-pdf/): Convert PNG images into a PDF document.
+- [HEIC to PDF](https://pdf.toolconv.com/en/convert/heic-to-pdf/): Convert iPhone/iPad HEIC photos to PDF.
+- [PDF to Plain Text](https://pdf.toolconv.com/en/convert/pdf-to-txt/): Extract selectable text from PDF documents.
+- [HTML to PDF](https://pdf.toolconv.com/en/convert/html-to-pdf/): Render HTML documents to PDF.
+- [Markdown to PDF](https://pdf.toolconv.com/en/convert/md-to-pdf/): Convert Markdown files into PDF documents.
+- [Excel to PDF](https://pdf.toolconv.com/en/convert/xlsx-to-pdf/): Convert XLSX spreadsheets to PDF.
+
+## Guides & Tutorials
+
+- [How to Merge PDF Files](https://pdf.toolconv.com/en/guides/how-to-merge-pdf/): Combine multiple PDF documents in your browser (12 languages).
+- [How to Compress PDF Files](https://pdf.toolconv.com/en/guides/how-to-compress-pdf/): Reduce PDF file size for email, web uploads, and storage (12 languages).
+- [How to Split PDF Files](https://pdf.toolconv.com/en/guides/how-to-split-pdf/): Separate pages or extract ranges from a PDF (12 languages).
+- [How to Merge PDF Files Without Uploading Them](https://pdf.toolconv.com/en/guides/how-to-merge-pdf-without-uploading/): Privacy-focused workflow for combining PDFs locally.
+- [How to Reduce PDF File Size for Email](https://pdf.toolconv.com/en/guides/how-to-reduce-pdf-size-for-email/): Practical compression settings for email and portals.
+- [PDF to JPG vs PDF to PNG](https://pdf.toolconv.com/en/guides/pdf-to-jpg-vs-pdf-to-png/): Compare JPG and PNG exports for PDF pages.
+- [How to Organize PDF Pages Before Sending a Contract](https://pdf.toolconv.com/en/guides/organize-pdf-before-sending-contract/): Checklist for reordering, rotating, deleting, and verifying pages.
+- [Why Some PDF to Word Conversions Lose Formatting](https://pdf.toolconv.com/en/guides/why-pdf-to-word-loses-formatting/): Understand layout, font, table, and scanned-page limitations.
+
+## Additional Resources
+
+- [Full Catalog](https://pdf.toolconv.com/llms-full.txt): Detailed list of PDF tools, all 107 browser-based conversions, and guides.
+- [XML Sitemap](https://pdf.toolconv.com/sitemap.xml): Complete list of canonical URLs (1,409 URLs across 12 languages).
+- [toolconv Main Site](https://toolconv.com/): Main portal hosting canonical pages for individual PDF tools and other utility categories.

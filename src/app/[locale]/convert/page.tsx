@@ -1,7 +1,7 @@
 // ─── Convert Index Page: /[locale]/convert/ ───
 import { ALL_CONVERSIONS } from "@/lib/formats";
-import { t, SUPPORTED_LOCALES } from "@/lib/i18n";
-import { breadcrumbJsonLd, SITE_URL } from "@/lib/seo";
+import { DEFAULT_LOCALE, t, SUPPORTED_LOCALES } from "@/lib/i18n";
+import { breadcrumbJsonLd, convertIndexMeta, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export function generateStaticParams() {
@@ -14,14 +14,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const dict = t(locale);
-  return {
-    title: `${dict.header.convert} — Free Online PDF Converter | toolconv`,
-    description: dict.convert.subtitleGeneric || "Convert PDF to and from various formats. Free, no upload, works in your browser.",
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/convert/`,
-    },
-  };
+  const lang = SUPPORTED_LOCALES.find((l) => l === locale) ?? DEFAULT_LOCALE;
+  return convertIndexMeta(lang);
 }
 
 export default async function ConvertIndexPage({
